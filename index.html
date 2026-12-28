@@ -118,6 +118,8 @@
   .stages .st.now{background:rgba(245,201,107,.2);border-color:#f5c96b;color:#f5c96b;font-weight:800;}
   .stages i{font-style:normal;color:#3a4f68;}
   .item.route>button{align-self:center;flex:none;}
+  .item .acts{display:flex;flex-direction:column;gap:3px;flex:none;align-self:center;}
+  .item button.sell{background:rgba(90,180,255,.16);border:1px solid rgba(110,190,255,.55);color:#9ad4ff;min-width:74px;}
   .item .ii{width:32px;height:32px;border-radius:8px;background:linear-gradient(140deg,#274a72,#12233a);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;}
   .item .in{flex:1;min-width:0;} .item .in b{font-size:14px;} .item .in p{font-size:11.5px;color:#9fb2c8;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip;}
   .item .in p .sv{font-style:normal;color:#ffd97a;font-weight:800;}
@@ -271,6 +273,7 @@
   body.mobile.force-landscape .item .in b{font-size:11px;}
   body.mobile.force-landscape .item .in p{font-size:9.5px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;}
   body.mobile.force-landscape .item button{padding:3px 7px;min-width:56px;font-size:9px;}
+  body.mobile.force-landscape .item .acts{gap:2px;}
   body.mobile.force-landscape #shop .close{right:8px;top:5px;font-size:16px;}
   body.mobile #mBtns button{width:50px;height:50px;font-size:21px;}
 </style>
@@ -362,7 +365,7 @@
 <div id="shop">
   <button class="close" id="shopClose">✕</button>
   <h3>泉水商店</h3>
-  <div class="tip">装备最多 6 件 · 随时可购买 · 金币 <b id="shopGold">0</b></div>
+  <div class="tip">装备最多 6 件 · 随时可购买 · 买后 10 秒内原价卖回，超时折损 5% · 金币 <b id="shopGold">0</b></div>
   <div id="shopStats"></div>
   <div id="items"></div>
 </div>
@@ -530,7 +533,7 @@ function makeHero(key,team){
     baseAd:d.ad,baseAp:d.ap,baseArmor:d.armor,baseMs:d.ms,baseAspd:d.aspd,
     shield:0,shieldT:0,atkT:0,cds:[0,0,0,0],dead:false,respawnT:0,
     buffAspd:0,buffMs:0,buffT:0,slowT:0,slowAmt:0,
-    items:[],gear:{},gearStats:null,move:null,dir:{x:1,y:0},face:{x:1,y:0},
+    items:[],gear:{},buyT:{},gearStats:null,move:null,dir:{x:1,y:0},face:{x:1,y:0},
     ai:{state:'lane',think:0,target:null},
     dmgFlash:0, hitT:0, atkAnim:0, castAnim:0, passiveN:0, passiveT:0, burn:null, mark:0, markT:0, skills:d.skills.map(s=>({...s}))
   };
@@ -1239,6 +1242,19 @@ function statsHtml(h){
     ['冷却',Math.round(h.cdr*100)+'%'],['减控',Math.round((h.tenacity||0)*100)+'%'],['移速',Math.round(h.ms)]];
   return arr.map(([k,v])=>'<span class="stt"><i>'+k+'</i><b>'+v+'</b></span>').join('');
 }
+/* 卖出返还：买后 10 秒内原价，超时折损 5% */
+function sellInfo(p,id){
+  const r=ROUTES.find(x=>x.id===id), t=p.gear[id]||0;
+  if(!r || t<=0) return null;
+  const times=p.buyT[id]||[];
+  let paid=0, refund=0, allFresh=true;
+  for(let i=0;i<t;i++){
+    const c=r.steps[i].cost, fresh=(G.time-(times[i]===undefined?0:times[i]))<=10;
+    paid+=c; refund+=fresh?c:Math.floor(c*0.95);
+    if(!fresh) allFresh=false;
+  }
+  return {paid, refund, fresh:allFresh};
+}
 function renderShop(){
   const p=G.player, box=document.getElementById('items');
   document.getElementById('shopGold').textContent=Math.floor(p.gold);
@@ -1261,11 +1277,30 @@ function renderShop(){
       if(p.gold<next.cost) return;
       p.gold-=next.cost;
       if(t===0) p.items.push(r.id);
-      p.gear[r.id]=t+1; recalcGear(p);
+      p.gear[r.id]=t+1; (p.buyT[r.id]=p.buyT[r.id]||[]).push(G.time); recalcGear(p);
       toast((t===0?'购买 ':'升级至 ')+next.name+'：'+next.desc);
       renderShop(); updateHUD(true);
     };
-    d.appendChild(btn); box.appendChild(d);
+    const acts=document.createElement('div'); acts.className='acts';
+    acts.appendChild(btn);
+    if(t>0){
+      const si=sellInfo(p,r.id);
+      const sb=document.createElement('button');
+      sb.className='sell';
+      sb.textContent='卖回 '+si.refund;
+      sb.title='已投入 '+si.paid+' 金币 · '+(si.fresh?'10 秒内原价退回':'超过 10 秒，折损 5%');
+      sb.onclick=()=>{
+        const rr=sellInfo(p,r.id); if(!rr) return;
+        p.gold+=rr.refund;
+        delete p.gear[r.id]; delete p.buyT[r.id];
+        p.items=p.items.filter(x=>x!==r.id);
+        recalcGear(p);
+        toast('已卖回 '+cur.name+'，退回 '+rr.refund+' 金币'+(rr.fresh?'（原价）':'（折损 5%）'));
+        renderShop(); updateHUD(true);
+      };
+      acts.appendChild(sb);
+    }
+    d.appendChild(acts); box.appendChild(d);
   });
 }
 
