@@ -166,6 +166,13 @@
   #mBtns{position:absolute;right:8px;top:102px;display:flex;flex-direction:row;gap:6px;}
   #mBtns button{width:44px;height:44px;border-radius:12px;background:rgba(8,14,22,.85);border:1px solid rgba(245,201,107,.5);color:#f5c96b;font-size:19px;cursor:pointer;touch-action:manipulation;}
   #mSkills{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,64px);gap:8px;}
+  #mAtkBtn{position:absolute;right:158px;bottom:18px;width:76px;height:76px;border-radius:50%;
+    background:linear-gradient(160deg,#3a2c14,#1a1305);border:2px solid #f5c96b;color:#f5c96b;
+    font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;touch-action:none;box-shadow:0 0 18px rgba(245,201,107,.22);}
+  #mAtkBtn span{font-size:10px;margin-top:2px;letter-spacing:1px;}
+  #mAtkBtn:active{transform:scale(.94);background:rgba(245,201,107,.3);}
+  #mAtkBtn.cool{opacity:.55;}
   .mSk{width:64px;height:64px;border-radius:50%;background:linear-gradient(160deg,#16283d,#0a131f);border:2px solid #3b5a80;color:#cfe0f5;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;overflow:hidden;touch-action:none;}
   .mSk:active{border-color:#f5c96b;}
   .mSk .mk{font-size:14px;color:#f5c96b;font-weight:800;line-height:1;}
@@ -314,6 +321,7 @@
     <button id="mPauseBtn">⏸</button>
   </div>
   <div id="mSkills"></div>
+  <button id="mAtkBtn">⚔<span>普攻</span></button>
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div id="rotateTip">建议横屏游玩，体验更佳</div>
 </div>
@@ -1274,6 +1282,7 @@ function updateHUD(){
       else { el.classList.remove('cool'); cd.textContent=''; }
       el.classList.toggle('disabled', p.mp<s.mp || p.dead);
     });
+    const ab=$('mAtkBtn'); if(ab) ab.classList.toggle('cool', p.atkT>0.05);
   }
 }
 
@@ -1294,6 +1303,16 @@ function buildMobileUI(){
 function mobileCast(i){
   if(!G || G.over || paused || !G.player || G.player.dead) return;
   castSkill(G.player,i,autoAimPoint(G.player));
+}
+function mobileAttack(){
+  if(!G || G.over || paused || !G.player || G.player.dead) return;
+  const p=G.player;
+  if(findAutoTarget(p)){
+    p.atkT=0; // 有目标在射程内，立刻触发一次普攻
+  } else {
+    const aim=autoAimPoint(p);
+    p.move={x:aim.x,y:aim.y}; // 不在射程内，自动靠近最近敌人
+  }
 }
 function autoAimPoint(h){
   const et=enemyTeam(h.team);
@@ -1339,6 +1358,7 @@ function updateJoy(e){
   const sb=$('mShopBtn'); if(sb) sb.addEventListener('click',()=>{ if(G && !G.over && !paused) toggleShop(); });
   const hb=$('mHomeBtn'); if(hb) hb.addEventListener('click',recall);
   const pb=$('mPauseBtn'); if(pb) pb.addEventListener('click',()=>{ if(!G||G.over) return; paused=!paused; toast(paused?'已暂停':'继续游戏'); pb.textContent=paused?'▶':'⏸'; });
+  const ab=$('mAtkBtn'); if(ab) ab.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); mobileAttack(); });
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch' || !G || G.over || paused) return;
     if(G.player && !G.player.dead){ const p=canvasPos(e); G.player.move={x:p.x,y:p.y}; }
