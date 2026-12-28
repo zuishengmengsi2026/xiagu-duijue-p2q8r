@@ -2252,12 +2252,14 @@ function buildStart(){
     }
   });
 }
+let locked=true;
 function isRotated(){ return document.body.classList.contains('force-landscape'); }
 function fit(){
   const vw=window.innerWidth, vh=window.innerHeight;
   const dw=document.documentElement.clientWidth||vw, dh=document.documentElement.clientHeight||vh;
   const Wv=Math.max(vw,dw), Hv=Math.max(vh,dh);
-  const rot=IS_MOBILE && Hv>Wv;
+  // 输口令阶段保持竖屏，解锁后立刻转横版
+  const rot=IS_MOBILE && !locked && Hv>Wv;
   if(IS_MOBILE){
     document.body.classList.toggle('force-landscape', rot);
     // 用实际像素而非 vh/vw：旋转前 横版=Hv×Wv，转 90° 后正好铺满 Wv×Hv 屏幕
@@ -2314,7 +2316,10 @@ fit();
   const PASS='古灵精怪小恶魔';
   const lock=$('lock'), inp=$('lockPwd'), msg=$('lockMsg'), go=$('lockGo');
   const tryUnlock=()=>{
-    if(inp.value.trim()===PASS){ lock.classList.add('hide'); }
+    if(inp.value.trim()===PASS){
+      lock.classList.add('hide');
+      locked=false; fit();
+    }
     else { msg.textContent='口令不对哦～'; inp.value=''; inp.focus(); }
   };
   go.onclick=tryUnlock;
