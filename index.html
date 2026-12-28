@@ -8,8 +8,8 @@
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{width:100%;height:100%;background:#070b12;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#e8eef8;user-select:none;}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
-  #stage{width:1280px;height:720px;flex:none;position:relative;transform-origin:center center;box-shadow:0 30px 80px rgba(0,0,0,.7);border-radius:10px;overflow:hidden;background:#1a2b22;}
-  canvas#cv{display:block;width:1280px;height:720px;cursor:crosshair;touch-action:none;}
+  #stage{width:1600px;height:900px;flex:none;position:relative;transform-origin:center center;box-shadow:0 30px 80px rgba(0,0,0,.7);border-radius:10px;overflow:hidden;background:#1a2b22;}
+  canvas#cv{display:block;width:1600px;height:900px;cursor:crosshair;touch-action:none;}
 
   /* 顶部信息 */
   #topbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;
@@ -269,7 +269,7 @@
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <canvas id="cv" width="1280" height="720"></canvas>
+  <canvas id="cv" width="1600" height="900"></canvas>
 
   <div id="topbar">
     <div class="side blue">◆ 蓝方 <span id="blueK">0</span></div>
@@ -379,7 +379,7 @@
 <script>
 'use strict';
 /* ============ 基础工具 ============ */
-const W=1280,H=720;
+const W=1600,H=900;
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const mm=document.getElementById('mm'), mctx=mm.getContext('2d');
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -388,10 +388,10 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const TAU=Math.PI*2;
 
 /* ============ 地图数据 ============ */
-const LANE=[{x:210,y:560},{x:350,y:532},{x:500,y:470},{x:620,y:390},{x:700,y:320},{x:820,y:260},{x:960,y:200},{x:1070,y:160}];
+const LANE=[{x:260,y:760},{x:420,y:700},{x:580,y:630},{x:800,y:450},{x:1020,y:270},{x:1180,y:200},{x:1340,y:140}];
 const BASES={
-  blue:{nexus:{x:150,y:600},fountain:{x:82,y:664},towers:[{x:360,y:530},{x:240,y:572}]},
-  red :{nexus:{x:1130,y:120},fountain:{x:1198,y:56},towers:[{x:920,y:228},{x:1040,y:174}]}
+  blue:{nexus:{x:140,y:800},fountain:{x:70,y:850},towers:[{x:680,y:580},{x:250,y:780}]},
+  red :{nexus:{x:1460,y:100},fountain:{x:1530,y:50},towers:[{x:920,y:320},{x:1350,y:120}]}
 };
 const FOUNTAIN_R=120;
 
@@ -510,10 +510,10 @@ function makeHero(key,team){
 function makeStructures(team){
   const b=BASES[team];
   const towers=b.towers.map((t,i)=>({
-    kind:'tower',team,x:t.x,y:t.y,r:26,hp:1500,maxhp:1500,ad:150,armor:34,range:480,
+    kind:'tower',team,x:t.x,y:t.y,r:26,hp:1500,maxhp:1500,ad:150,armor:34,range:430,
     atkT:0,target:null,alive:true,index:i,flash:0,shield:0,heat:0,lastAtkT:-99
   }));
-  const nexus={kind:'nexus',team,x:b.nexus.x,y:b.nexus.y,r:36,hp:2400,maxhp:2400,ad:110,armor:24,range:440,
+  const nexus={kind:'nexus',team,x:b.nexus.x,y:b.nexus.y,r:36,hp:2400,maxhp:2400,ad:110,armor:24,range:400,
     atkT:0,target:null,alive:true,flash:0,shield:0,heat:0,lastAtkT:-99};
   return {towers,nexus};
 }
@@ -1416,7 +1416,7 @@ function updateJoy(e){
 })();
 
 /* ============ 渲染 ============ */
-const BRUSHES=[{x:470,y:565,rx:82,ry:38},{x:800,y:395,rx:76,ry:44},{x:920,y:130,rx:70,ry:34},{x:470,y:280,rx:64,ry:38},{x:1020,y:420,rx:70,ry:36}];
+const BRUSHES=[{x:560,y:760,rx:92,ry:42},{x:980,y:430,rx:84,ry:48},{x:1220,y:100,rx:78,ry:38},{x:560,y:260,rx:72,ry:42},{x:1260,y:620,rx:78,ry:40}];
 function drawMap(){
   const g=ctx.createRadialGradient(W*0.45,H*0.45,80,W*0.5,H*0.5,820);
   g.addColorStop(0,'#22382c'); g.addColorStop(1,'#12201a');
@@ -1427,7 +1427,7 @@ function drawMap(){
 
   // 兵线
   ctx.lineCap='round'; ctx.lineJoin='round';
-  const lanePts=[{x:150,y:600},...LANE,{x:1130,y:120}];
+  const lanePts=[BASES.blue.nexus,...LANE,BASES.red.nexus];
   ctx.beginPath(); lanePts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
   ctx.strokeStyle='#3a382a'; ctx.lineWidth=74; ctx.stroke();
   ctx.strokeStyle='#484433'; ctx.lineWidth=58; ctx.stroke();
@@ -2176,13 +2176,15 @@ function render(){
 let hoverSkill=-1, showAtkRange=false;
 function drawRanges(){
   const p=G.player;
-  // 防御塔 / 水晶攻击范围
+  // 只画离玩家最近的一座塔/水晶范围，避免多个圈交叉
+  let nearS=null, nd=1e9;
   for(const s of G.structures){
     if(!s.alive) continue;
     const d=dist(p,s);
-    if(d>s.range+120) continue;
-    const near=d<s.range+s.r+60;
-    const isFoe=s.team!=='blue';
+    if(d<s.range+140 && d<nd){ nd=d; nearS=s; }
+  }
+  if(nearS){
+    const s=nearS, isFoe=s.team!=='blue', near=nd<s.range+s.r+60;
     const col=isFoe?'255,105,105':'90,175,255';
     ctx.save();
     ctx.beginPath(); ctx.arc(s.x,s.y,s.range,0,TAU);
@@ -2311,7 +2313,7 @@ function fit(){
     document.body.style.width='';
     document.body.style.height='';
   }
-  const s=Math.min((rot?Hv:Wv)/1280, (rot?Wv:Hv)/720)*(IS_MOBILE?1.06:1);
+  const s=Math.min((rot?Hv:Wv)/W, (rot?Wv:Hv)/H)*(IS_MOBILE?1.06:1);
   $('stage').style.transform='scale('+s+')';
 }
 window.addEventListener('resize',fit);
