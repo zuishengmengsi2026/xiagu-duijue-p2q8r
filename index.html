@@ -1639,12 +1639,53 @@ function drawNexus3D(s,ok){
 function drawMinions(){
   for(const m of G.minions){
     if(m.hp<=0) continue;
-    ctx.beginPath(); ctx.ellipse(m.x,m.y+m.r-2,m.r*0.9,m.r*0.4,0,0,TAU); ctx.fillStyle='rgba(0,0,0,.3)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,TAU);
-    ctx.fillStyle=m.type==='ranged'?'#20324a':m.color; ctx.fill();
-    ctx.lineWidth=2; ctx.strokeStyle=m.flash>0?'#fff':m.color; ctx.stroke();
-    if(m.type==='ranged'){ ctx.beginPath(); ctx.arc(m.x,m.y,m.r*0.45,0,TAU); ctx.fillStyle=m.color; ctx.fill(); }
-    if(m.hp<m.maxhp) hpBar(m.x,m.y-m.r-8,24,4,m.hp/m.maxhp,m.color);
+    const blue=m.team==='blue', t=G.time, seed=(m.x+m.y)*0.03;
+    const walk=m.move?Math.sin(t*12+seed):0;
+    const bob=m.move?Math.abs(Math.sin(t*12+seed))*2:Math.sin(t*3+seed)*0.6;
+    const face=m.target?(m.target.x<m.x?-1:1):(blue?1:-1);
+    const main=blue?'#4a86d8':'#d95858', light=blue?'#8bc2ff':'#ff9b9b', dark=blue?'#254b7a':'#7a2a2a';
+    const y=m.y-bob;
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(m.x,m.y+9,12,4.5,0,0,TAU); ctx.fillStyle='rgba(0,0,0,.42)'; ctx.fill();
+    ctx.translate(m.x,y); ctx.scale(face,1);
+    if(m.flash>0) ctx.globalAlpha=.75;
+    // 双腿
+    poly([[-5,4],[-1,4],[-1+walk*2,11],[-5+walk*2,11]],dark);
+    poly([[1,4],[5,4],[5-walk*2,11],[1-walk*2,11]],dark);
+    if(m.type==='ranged'){
+      // 远程法师兵：分面长袍 + 尖顶帽 + 发光法杖
+      poly([[-8,4],[0,6],[0,-11],[-6,-12]],main,'rgba(0,0,0,.35)',1);
+      poly([[0,6],[8,4],[6,-12],[0,-11]],dark,'rgba(0,0,0,.35)',1);
+      ctx.beginPath(); ctx.arc(0,-13,5.2,0,TAU); ctx.fillStyle='#f3d3b8'; ctx.fill();
+      ctx.fillStyle='#23303f'; ctx.fillRect(1,-15,1.6,1.6); ctx.fillRect(3.5,-15,1.6,1.6);
+      poly([[-8,-15],[8,-15],[0,-27]],main,'rgba(0,0,0,.4)',1);
+      poly([[0,-27],[8,-15],[0,-15]],dark);
+      poly([[-9,-15],[9,-15],[9,-13],[-9,-13]],light);
+      ctx.strokeStyle='#8a5a32'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(9,6); ctx.lineTo(12,-18); ctx.stroke();
+      const gl=ctx.createRadialGradient(12,-19,1,12,-19,7);
+      gl.addColorStop(0,light); gl.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.beginPath(); ctx.arc(12,-19,7,0,TAU); ctx.fillStyle=gl; ctx.fill();
+      ctx.beginPath(); ctx.arc(12,-19,3,0,TAU); ctx.fillStyle='#fff'; ctx.fill();
+    } else {
+      // 近战兵：分面甲胄 + 头盔 + 圆盾 + 短剑
+      poly([[-8,5],[0,7],[0,-11],[-7,-11]],main,'rgba(0,0,0,.35)',1);
+      poly([[0,7],[8,5],[7,-11],[0,-11]],dark,'rgba(0,0,0,.35)',1);
+      poly([[-7,-3],[0,-1],[7,-3],[7,0],[0,2],[-7,0]],'#d9ae4e');
+      ctx.beginPath(); ctx.arc(0,-14,5.4,0,TAU); ctx.fillStyle='#f3d3b8'; ctx.fill();
+      ctx.fillStyle='#23303f'; ctx.fillRect(1,-16,1.6,1.6); ctx.fillRect(3.5,-16,1.6,1.6);
+      ctx.beginPath(); ctx.arc(0,-16,6,Math.PI,TAU); ctx.fillStyle=main; ctx.fill();
+      ctx.strokeStyle=light; ctx.lineWidth=1.2; ctx.stroke();
+      poly([[-1,-23],[1,-23],[1,-27],[-1,-27]],light);
+      poly([[-12,-8],[-6,-10],[-6,0],[-12,-2],[-13,-5]],light,'#1a2636',1);
+      const swing=m.atkT>0.9?Math.sin((1.1-m.atkT)/0.2*Math.PI)*0.8:0;
+      ctx.save(); ctx.translate(8,-4); ctx.rotate(-0.3-swing);
+      poly([[-1,0],[2,0],[2,-14],[0.5,-18],[-1,-14]],'#dfe8f2','#8fa8c4',.8);
+      ctx.fillStyle='#f5c96b'; ctx.fillRect(-3,-1,7,2.5);
+      ctx.restore();
+    }
+    ctx.restore();
+    if(m.hp<m.maxhp) hpBar(m.x,m.y-30,26,4,m.hp/m.maxhp,m.color);
   }
 }
 /* ============ 人物造型绘制 ============ */
