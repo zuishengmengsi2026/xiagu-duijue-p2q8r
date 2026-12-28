@@ -390,7 +390,7 @@ const HEROES={
       {k:'R',name:'斩杀',type:'execute',cd:30,mp:100,dmg:150,ratio:.8,range:250,color:'#ff5a5a',desc:'对范围内敌方英雄造成伤害，目标越残血伤害越高'}
     ]},
   mage:{key:'mage',name:'星火法师',short:'法',role:'远程 · 法师',color:'#b07bff',
-    hp:600,hpG:80,mp:420,mpG:55,ad:42,adG:3.5,ap:62,apG:9,armor:22,armorG:2.6,ms:246,range:390,aspd:.8,aspdG:.025,r:20,
+    hp:600,hpG:80,mp:420,mpG:55,ad:42,adG:3.5,ap:62,apG:9,armor:22,armorG:2.6,ms:246,range:360,aspd:.8,aspdG:.025,r:20,
     passive:{name:'星火灼烧',desc:'技能命中后灼烧 3 秒，每秒造成 8+12% 法强伤害'},
     skills:[
       {k:'Q',name:'火球术',type:'line',cd:4,mp:50,dmg:80,ratio:1.0,magic:true,range:540,width:34,speed:700,color:'#ff9b4d',desc:'发射火球，命中造成魔法伤害'},
@@ -399,7 +399,7 @@ const HEROES={
       {k:'R',name:'陨星',type:'zone',cd:35,mp:120,dmg:220,ratio:1.2,magic:true,radius:200,delay:.85,color:'#ff6b6b',desc:'延迟降下陨石，造成大量伤害'}
     ]},
   ranger:{key:'ranger',name:'暗影猎手',short:'猎',role:'远程 · 射手',color:'#3fd9a0',
-    hp:640,hpG:85,mp:320,mpG:38,ad:58,adG:6,ap:0,apG:0,armor:25,armorG:2.8,ms:272,range:440,aspd:1.15,aspdG:.045,r:19,
+    hp:640,hpG:85,mp:320,mpG:38,ad:58,adG:6,ap:0,apG:0,armor:25,armorG:2.8,ms:272,range:400,aspd:1.15,aspdG:.045,r:19,
     passive:{name:'猎手印记',desc:'普攻叠 3 层印记后引爆，造成 30+50% 攻击力伤害'},
     skills:[
       {k:'Q',name:'穿云箭',type:'line',cd:4.5,mp:35,dmg:70,ratio:.9,range:620,width:24,speed:1100,color:'#7dffc8',desc:'射出一支穿透箭'},
@@ -408,7 +408,7 @@ const HEROES={
       {k:'R',name:'箭雨',type:'zone',cd:30,mp:90,dmg:170,ratio:.8,radius:180,delay:.5,color:'#ffd166',desc:'延迟降下箭雨'}
     ]},
   luban:{key:'luban',name:'鲁班七号',short:'鲁',role:'远程 · 射手',color:'#ffb03a',
-    hp:590,hpG:82,mp:300,mpG:36,ad:60,adG:6.2,ap:0,apG:0,armor:22,armorG:2.6,ms:252,range:400,aspd:1.05,aspdG:.04,r:19,
+    hp:590,hpG:82,mp:300,mpG:36,ad:60,adG:6.2,ap:0,apG:0,armor:22,armorG:2.6,ms:252,range:380,aspd:1.05,aspdG:.04,r:19,
     passive:{name:'火力压制',desc:'每第 4 次普攻额外扫射能量弹，造成 60% 伤害'},
     skills:[
       {k:'Q',name:'河豚手雷',type:'zone',cd:7,mp:45,dmg:60,ratio:.6,radius:125,delay:.35,slow:.45,slowDur:2,color:'#ffd166',desc:'投出河豚手雷，爆炸伤害并减速敌人'},
@@ -493,10 +493,10 @@ function makeHero(key,team){
 function makeStructures(team){
   const b=BASES[team];
   const towers=b.towers.map((t,i)=>({
-    kind:'tower',team,x:t.x,y:t.y,r:26,hp:1500,maxhp:1500,ad:150,armor:34,range:245,
+    kind:'tower',team,x:t.x,y:t.y,r:26,hp:1500,maxhp:1500,ad:150,armor:34,range:480,
     atkT:0,target:null,alive:true,index:i,flash:0,shield:0,heat:0,lastAtkT:-99
   }));
-  const nexus={kind:'nexus',team,x:b.nexus.x,y:b.nexus.y,r:36,hp:2400,maxhp:2400,ad:110,armor:24,range:225,
+  const nexus={kind:'nexus',team,x:b.nexus.x,y:b.nexus.y,r:36,hp:2400,maxhp:2400,ad:110,armor:24,range:440,
     atkT:0,target:null,alive:true,flash:0,shield:0,heat:0,lastAtkT:-99};
   return {towers,nexus};
 }
