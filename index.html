@@ -127,7 +127,7 @@
   .lockBox{width:min(360px,92%);background:rgba(9,16,26,.95);border:1.5px solid #f5c96b;border-radius:14px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);}
   .lockBox h2{color:#f5c96b;font-size:28px;letter-spacing:4px;margin-bottom:6px;}
   .lockBox p{color:#8fa8c4;font-size:12px;margin-bottom:16px;}
-  #lockPwd{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2e4a6b;background:#0d1724;color:#e8eef8;font-size:15px;text-align:center;outline:none;user-select:text;}
+  #lockPwd{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2e4a6b;background:#0d1724;color:#e8eef8;font-size:15px;text-align:center;outline:none;user-select:text;-webkit-user-select:text;ime-mode:active;}
   #lockPwd:focus{border-color:#f5c96b;}
   #lockGo{margin-top:12px;width:100%;background:linear-gradient(90deg,#c99a2e,#f5c96b);color:#1a1305;border:none;border-radius:9px;padding:10px 0;font-size:15px;font-weight:800;letter-spacing:2px;cursor:pointer;}
   #lockMsg{margin-top:8px;font-size:12px;color:#ff9a9a;min-height:16px;}
@@ -346,7 +346,7 @@
   <div class="lockBox">
     <h2>峡谷对决</h2>
     <p>专属入口 · 请输入口令</p>
-    <input id="lockPwd" type="password" placeholder="输入口令" autocomplete="off"/>
+    <input id="lockPwd" type="text" placeholder="输入口令" autocomplete="off" autocapitalize="off" spellcheck="false"/>
     <button id="lockGo">进入</button>
     <div id="lockMsg"></div>
   </div>
@@ -536,6 +536,8 @@ cv.addEventListener('mousedown',e=>{
 });
 const CODE_KEY={KeyQ:'q',KeyW:'w',KeyE:'e',KeyR:'r',KeyB:'b',KeyP:'p',KeyH:'h'};
 window.addEventListener('keydown',e=>{
+  const ae=document.activeElement;
+  if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA')) return;
   const k=CODE_KEY[e.code]||e.key.toLowerCase();
   if(keys[k]) return;
   keys[k]=true;
@@ -547,7 +549,11 @@ window.addEventListener('keydown',e=>{
   const idx='qwer'.indexOf(k);
   if(idx>=0 && !paused) castSkill(G.player,idx);
 });
-window.addEventListener('keyup',e=>{ keys[CODE_KEY[e.code]||e.key.toLowerCase()]=false; });
+window.addEventListener('keyup',e=>{
+  const ae=document.activeElement;
+  if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA')) return;
+  keys[CODE_KEY[e.code]||e.key.toLowerCase()]=false;
+});
 
 function toast(msg){
   const el=document.getElementById('toast');
