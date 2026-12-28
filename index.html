@@ -91,6 +91,13 @@
   .hcard .stats b{color:#e8eef8;font-weight:600;}
   #btnStart{background:linear-gradient(90deg,#c99a2e,#f5c96b);color:#1a1305;border:none;border-radius:10px;padding:13px 52px;font-size:19px;font-weight:800;letter-spacing:3px;cursor:pointer;box-shadow:0 8px 24px rgba(245,201,107,.3);}
   #btnStart:hover{filter:brightness(1.08);}
+  .opts{width:100%;max-width:760px;margin:0 0 14px;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .optRow{display:flex;align-items:center;gap:10px;font-size:12px;color:#8fa8c4;}
+  .optRow>span{min-width:64px;text-align:right;}
+  .optBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .optBtns button{background:rgba(20,34,52,.75);border:1px solid #2e4a6b;color:#9fb2c8;border-radius:7px;padding:5px 12px;font-size:12px;cursor:pointer;transition:.15s;}
+  .optBtns button:hover{border-color:#f5c96b;}
+  .optBtns button.on{background:rgba(245,201,107,.16);border-color:#f5c96b;color:#f5c96b;font-weight:700;}
   #start .foot{color:#6c8199;font-size:12px;margin-top:14px;letter-spacing:1px;}
 
   /* 商店 */
@@ -230,6 +237,12 @@
   body.mobile.force-landscape .hcard .skl .pas{font-size:8.5px;line-height:1.25;padding-bottom:2px;margin-bottom:2px;}
   body.mobile.force-landscape .hcard .stats{font-size:8.5px;gap:1px 6px;margin-top:3px;padding-top:3px;flex-wrap:wrap;}
   body.mobile.force-landscape #heroes{flex:none;}
+  body.mobile.force-landscape .opts{gap:3px;margin:0 0 5px;}
+  body.mobile.force-landscape .optRow{gap:5px;font-size:9px;}
+  body.mobile.force-landscape .optRow>span{min-width:46px;}
+  body.mobile.force-landscape .optBtns{gap:3px;}
+  body.mobile.force-landscape .optBtns button{padding:2px 7px;font-size:9px;border-radius:5px;}
+  body.mobile.force-landscape .hcard .hportrait{width:62px;height:65px;}
   body.mobile.force-landscape #btnStart{padding:6px 30px;font-size:14px;letter-spacing:2px;flex:none;}
   body.mobile.force-landscape #start .foot{margin-top:5px;font-size:9px;letter-spacing:0;}
   /* 商店：手机横版下 2 列铺开，10 件装备一屏全显示，无需滑动 */
@@ -330,6 +343,10 @@
   <h1>峡谷对决</h1>
   <div class="sub">单机 1v1 MOBA · 选择你的英雄</div>
   <div id="heroes"></div>
+  <div class="opts">
+    <div class="optRow"><span>人机难度</span><div class="optBtns" id="diffOpts"></div></div>
+    <div class="optRow"><span>敌方英雄</span><div class="optBtns" id="foeOpts"></div></div>
+  </div>
   <button id="btnStart">开始对局</button>
   <div class="foot">推掉第一座防御塔或拿到 1 个人头即获胜 · 完全离线</div>
 </div>
@@ -502,14 +519,26 @@ function makeStructures(team){
 }
 
 /* ============ 初始化一局 ============ */
+const DIFFS={
+  easy:  {name:'简单',think:.55,skillChance:.35,aimErr:75,aggroDist:260,hpMul:.8, adMul:.8, msMul:.92,goldMul:.7},
+  normal:{name:'普通',think:.2, skillChance:.75,aimErr:25,aggroDist:380,hpMul:1,  adMul:1,  msMul:1,   goldMul:1},
+  hard:  {name:'最难',think:.05,skillChance:1,  aimErr:0, aggroDist:620,hpMul:1.25,adMul:1.2,msMul:1.08,goldMul:1.4}
+};
+let selDiff='normal', selFoe='random';
+function aiGold(h,amt){ return Math.round(amt*(h.goldMul||1)); }
 function startGame(playerKey){
   const blue=makeHero(playerKey,'blue');
   const others=Object.keys(HEROES).filter(k=>k!==playerKey);
-  const redKey=others[Math.floor(Math.random()*others.length)];
+  const redKey=selFoe==='random'?others[Math.floor(Math.random()*others.length)]:selFoe;
   const red=makeHero(redKey,'red');
+  const D=DIFFS[selDiff]||DIFFS.normal;
+  red.maxhp=Math.round(red.maxhp*D.hpMul); red.hp=red.maxhp;
+  red.ad=Math.round(red.ad*D.adMul); red.baseAd=red.ad;
+  red.ms=Math.round(red.ms*D.msMul); red.baseMs=red.ms;
+  red.goldMul=D.goldMul; red.diff=selDiff;
   const bs=makeStructures('blue'), rs=makeStructures('red');
   G={
-    player:blue, enemy:red, time:0, over:false, overWin:false,
+    player:blue, enemy:red, diff:selDiff, time:0, over:false, overWin:false,
     minions:[], projectiles:[], zones:[], parts:[], texts:[],
     structures:[...bs.towers,...rs.towers,bs.nexus,rs.nexus],
     towersBy:{blue:bs.towers,red:rs.towers}, nexusBy:{blue:bs.nexus,red:rs.nexus},
@@ -608,10 +637,10 @@ function dealDamage(target, amount, src, opts){
   if(src && src.kind==='hero'){
     if(target.kind==='hero' || target.kind==='tower' || target.kind==='nexus') src.aggroT=G.time;
     if(target.kind==='minion' && target.team!==src.team && !target._counted){
-      target._counted=true; src.cs++; src.gold+=22; addXp(src,26);
+      target._counted=true; src.cs++; src.gold+=aiGold(src,22); addXp(src,26);
     }
-    if(target.kind==='tower' && target.team!==src.team && target.hp<=0){ src.gold+=260; addXp(src,120); floatText(target.x,target.y-40,'+260 金币','#f5c96b'); }
-    if(target.kind==='nexus' && target.team!==src.team && target.hp<=0){ src.gold+=200; }
+    if(target.kind==='tower' && target.team!==src.team && target.hp<=0){ const g=aiGold(src,260); src.gold+=g; addXp(src,120); floatText(target.x,target.y-40,'+'+g+' 金币','#f5c96b'); }
+    if(target.kind==='nexus' && target.team!==src.team && target.hp<=0){ src.gold+=aiGold(src,200); }
   }
   if(target.hp<=0){
     if(target.kind==='hero') heroDie(target, src);
@@ -656,7 +685,7 @@ function heroDie(h, killer){
   h.respawnT=6+h.lv*1.6; h.deathX=h.x; h.deathY=h.y; h.deathT=2.2;
   burst(h.x,h.y,h.color,36,280);
   const foe=h===G.player?G.enemy:G.player;
-  if(killer && killer.kind==='hero'){ killer.gold+=300; addXp(killer,150); }
+  if(killer && killer.kind==='hero'){ killer.gold+=aiGold(killer,300); addXp(killer,150); }
   if(h.team==='red'){ G.killsBlue++; toast('击杀 '+h.name+'！+300 金币'); endGame(true,'kill'); }
   else { G.killsRed++; toast('你被击杀了，等待复活…'); endGame(false,'kill'); }
   updateHUD(true);
@@ -1051,6 +1080,10 @@ function updateStructure(s,dt){
 /* ============ 敌方英雄 AI ============ */
 function updateAI(h,dt){
   if(h.dead || h.dash) return;
+  const D=DIFFS[G.diff]||DIFFS.normal;
+  h.ai.think=(h.ai.think||0)-dt;
+  if(h.ai.think>0) return;
+  h.ai.think=D.think;
   const foe=G.player;
   const f=BASES[h.team].fountain;
   const hpR=h.hp/h.maxhp;
@@ -1075,7 +1108,7 @@ function updateAI(h,dt){
       }
     }
     if(dist(foe,BASES[foe.team].fountain)<FOUNTAIN_R) danger=true; // 不冲进对方泉水
-    if(d<380 && !danger){ tgt=foe; bd=d; }
+    if(d<D.aggroDist && !danger){ tgt=foe; bd=d; }
   }
   let nearMinion=null, md=1e9;
   for(const m of G.minions) if(m.team!==h.team && m.hp>0){ const d=dist(h,m); if(d<520 && d<md){md=d;nearMinion=m;} }
@@ -1084,18 +1117,23 @@ function updateAI(h,dt){
   // 技能
   h.aim=foe?{x:foe.x,y:foe.y}:{x:h.x+1,y:h.y};
   const canCast=i=>h.cds[i]<=0 && h.mp>=h.skills[i].mp;
+  const castAI=i=>{
+    if(Math.random()>D.skillChance) return;
+    if(D.aimErr && h.aim){ const a=rand(0,TAU), r=rand(0,D.aimErr); h.aim={x:h.aim.x+Math.cos(a)*r,y:h.aim.y+Math.sin(a)*r}; }
+    castSkill(h,i);
+  };
   if(!foe.dead){
     const df=dist(h,foe);
     const s0=h.skills[0], s3=h.skills[3];
-    if(canCast(0) && df < (s0.range||300)*0.95) castSkill(h,0);
-    if(canCast(3) && df < (s3.range||s3.radius||300)*0.9) castSkill(h,3);
+    if(canCast(0) && df < (s0.range||300)*0.95) castAI(0);
+    if(canCast(3) && df < (s3.range||s3.radius||300)*0.9) castAI(3);
     if(canCast(1)){
-      if(s0 && h.skills[1].type==='zone' && df<480) castSkill(h,1);
-      else if(h.skills[1].type==='shield' && (hpR<0.72 || df<220)) castSkill(h,1);
-      else if(h.skills[1].type==='buff' && df<420) castSkill(h,1);
+      if(s0 && h.skills[1].type==='zone' && df<480) castAI(1);
+      else if(h.skills[1].type==='shield' && (hpR<0.72 || df<220)) castAI(1);
+      else if(h.skills[1].type==='buff' && df<420) castAI(1);
     }
     if(canCast(2)){
-      if(h.skills[2].type==='nova' && df<135) castSkill(h,2);
+      if(h.skills[2].type==='nova' && df<135) castAI(2);
       if(h.skills[2].type==='dash' && hpR<0.4){
         const dx=f.x-h.x, dy=f.y-h.y, l=Math.hypot(dx,dy)||1;
         h.aim={x:h.x+dx/l*200,y:h.y+dy/l*200}; castSkill(h,2);
@@ -2254,6 +2292,23 @@ $('btnShop').onclick=()=>{ if(G && !G.over && !paused) toggleShop(); };
 $('btnHome').onclick=recall;
 
 buildStart();
+function buildOpts(){
+  const dBox=$('diffOpts'), fBox=$('foeOpts');
+  dBox.innerHTML=''; fBox.innerHTML='';
+  Object.keys(DIFFS).forEach(k=>{
+    const b=document.createElement('button'); b.textContent=DIFFS[k].name;
+    b.className=(selDiff===k?'on':'');
+    b.onclick=()=>{ selDiff=k; buildOpts(); };
+    dBox.appendChild(b);
+  });
+  [['random','随机'],...Object.values(HEROES).map(h=>[h.key,h.short+' · '+h.name.slice(0,2)])].forEach(([k,label])=>{
+    const b=document.createElement('button'); b.textContent=label;
+    b.className=(selFoe===k?'on':'');
+    b.onclick=()=>{ selFoe=k; buildOpts(); };
+    fBox.appendChild(b);
+  });
+}
+buildOpts();
 fit();
 (()=>{
   const PASS='古灵精怪小恶魔';
