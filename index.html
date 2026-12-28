@@ -388,10 +388,10 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const TAU=Math.PI*2;
 
 /* ============ 地图数据 ============ */
-const LANE=[{x:260,y:760},{x:420,y:700},{x:580,y:630},{x:800,y:450},{x:1020,y:270},{x:1180,y:200},{x:1340,y:140}];
+const LANE=[{x:274,y:740},{x:450,y:644},{x:625,y:547},{x:800,y:450},{x:975,y:353},{x:1150,y:256},{x:1326,y:160}];
 const BASES={
-  blue:{nexus:{x:140,y:800},fountain:{x:70,y:850},towers:[{x:680,y:580},{x:250,y:780}]},
-  red :{nexus:{x:1460,y:100},fountain:{x:1530,y:50},towers:[{x:920,y:320},{x:1350,y:120}]}
+  blue:{nexus:{x:140,y:800},fountain:{x:70,y:850},towers:[{x:625,y:547},{x:274,y:740}]},
+  red :{nexus:{x:1460,y:100},fountain:{x:1530,y:50},towers:[{x:975,y:353},{x:1326,y:160}]}
 };
 const FOUNTAIN_R=120;
 
@@ -407,7 +407,7 @@ const HEROES={
       {k:'R',name:'斩杀',type:'execute',cd:30,mp:100,dmg:150,ratio:.8,range:250,color:'#ff5a5a',desc:'对范围内敌方英雄造成伤害，目标越残血伤害越高'}
     ]},
   mage:{key:'mage',name:'星火法师',short:'法',role:'远程 · 法师',color:'#b07bff',
-    hp:600,hpG:80,mp:420,mpG:55,ad:42,adG:3.5,ap:62,apG:9,armor:22,armorG:2.6,ms:246,range:360,aspd:.8,aspdG:.025,r:20,
+    hp:600,hpG:80,mp:420,mpG:55,ad:42,adG:3.5,ap:62,apG:9,armor:22,armorG:2.6,ms:246,range:130,aspd:.8,aspdG:.025,r:20,
     passive:{name:'星火灼烧',desc:'技能命中后灼烧 3 秒，每秒造成 8+12% 法强伤害'},
     skills:[
       {k:'Q',name:'火球术',type:'line',cd:4,mp:50,dmg:80,ratio:1.0,magic:true,range:540,width:34,speed:700,color:'#ff9b4d',desc:'发射火球，命中造成魔法伤害'},
@@ -416,7 +416,7 @@ const HEROES={
       {k:'R',name:'陨星',type:'zone',cd:35,mp:120,dmg:220,ratio:1.2,magic:true,radius:200,delay:.85,color:'#ff6b6b',desc:'延迟降下陨石，造成大量伤害'}
     ]},
   ranger:{key:'ranger',name:'暗影猎手',short:'猎',role:'远程 · 射手',color:'#3fd9a0',
-    hp:640,hpG:85,mp:320,mpG:38,ad:58,adG:6,ap:0,apG:0,armor:25,armorG:2.8,ms:272,range:400,aspd:1.15,aspdG:.045,r:19,
+    hp:640,hpG:85,mp:320,mpG:38,ad:58,adG:6,ap:0,apG:0,armor:25,armorG:2.8,ms:272,range:140,aspd:1.15,aspdG:.045,r:19,
     passive:{name:'猎手印记',desc:'普攻叠 3 层印记后引爆，造成 30+50% 攻击力伤害'},
     skills:[
       {k:'Q',name:'穿云箭',type:'line',cd:4.5,mp:35,dmg:70,ratio:.9,range:620,width:24,speed:1100,color:'#7dffc8',desc:'射出一支穿透箭'},
@@ -425,7 +425,7 @@ const HEROES={
       {k:'R',name:'箭雨',type:'zone',cd:30,mp:90,dmg:170,ratio:.8,radius:180,delay:.5,color:'#ffd166',desc:'延迟降下箭雨'}
     ]},
   luban:{key:'luban',name:'鲁班七号',short:'鲁',role:'远程 · 射手',color:'#ffb03a',
-    hp:590,hpG:82,mp:300,mpG:36,ad:60,adG:6.2,ap:0,apG:0,armor:22,armorG:2.6,ms:252,range:380,aspd:1.05,aspdG:.04,r:19,
+    hp:590,hpG:82,mp:300,mpG:36,ad:60,adG:6.2,ap:0,apG:0,armor:22,armorG:2.6,ms:252,range:135,aspd:1.05,aspdG:.04,r:19,
     passive:{name:'火力压制',desc:'每第 4 次普攻额外扫射能量弹，造成 60% 伤害'},
     skills:[
       {k:'Q',name:'河豚手雷',type:'zone',cd:7,mp:45,dmg:60,ratio:.6,radius:125,delay:.35,slow:.45,slowDur:2,color:'#ffd166',desc:'投出河豚手雷，爆炸伤害并减速敌人'},
@@ -510,10 +510,10 @@ function makeHero(key,team){
 function makeStructures(team){
   const b=BASES[team];
   const towers=b.towers.map((t,i)=>({
-    kind:'tower',team,x:t.x,y:t.y,r:26,hp:1500,maxhp:1500,ad:150,armor:34,range:430,
+    kind:'tower',team,x:t.x,y:t.y,r:26,hp:1500,maxhp:1500,ad:150,armor:34,range:175,
     atkT:0,target:null,alive:true,index:i,flash:0,shield:0,heat:0,lastAtkT:-99
   }));
-  const nexus={kind:'nexus',team,x:b.nexus.x,y:b.nexus.y,r:36,hp:2400,maxhp:2400,ad:110,armor:24,range:400,
+  const nexus={kind:'nexus',team,x:b.nexus.x,y:b.nexus.y,r:36,hp:2400,maxhp:2400,ad:110,armor:24,range:160,
     atkT:0,target:null,alive:true,flash:0,shield:0,heat:0,lastAtkT:-99};
   return {towers,nexus};
 }
@@ -985,7 +985,7 @@ function spawnWave(){
       {hp:96,ad:17,range:66,ms:116,r:11,type:'melee'},
       {hp:96,ad:17,range:66,ms:116,r:11,type:'melee'},
       {hp:96,ad:17,range:66,ms:116,r:11,type:'melee'},
-      {hp:74,ad:22,range:255,ms:112,r:10,type:'ranged'}
+      {hp:74,ad:22,range:145,ms:112,r:10,type:'ranged'}
     ];
     defs.forEach(d=>{
       G.minions.push({kind:'minion',team,type:d.type,
@@ -1150,7 +1150,7 @@ function updateAI(h,dt){
     const d=dist(h,tgt);
     const want=h.range-14;
     if(d>want+8) h.move={x:tgt.x,y:tgt.y};
-    else if(h.range>300 && d<want*0.55) h.move={x:h.x+(h.x-tgt.x),y:h.y+(h.y-tgt.y)};
+    else if(h.range>120 && d<want*0.55) h.move={x:h.x+(h.x-tgt.x),y:h.y+(h.y-tgt.y)};
     else h.move=null;
   } else {
     // 跟随己方最前方小兵，没有则去己方外塔附近
@@ -2176,20 +2176,15 @@ function render(){
 let hoverSkill=-1, showAtkRange=false;
 function drawRanges(){
   const p=G.player;
-  // 只画离玩家最近的一座塔/水晶范围，避免多个圈交叉
-  let nearS=null, nd=1e9;
+  // 四座防御塔间距 400 > 2×175，范围圈彼此不交叉，中间留约 50px（一个英雄身位）
   for(const s of G.structures){
-    if(!s.alive) continue;
-    const d=dist(p,s);
-    if(d<s.range+140 && d<nd){ nd=d; nearS=s; }
-  }
-  if(nearS){
-    const s=nearS, isFoe=s.team!=='blue', near=nd<s.range+s.r+60;
+    if(!s.alive || s.kind!=='tower') continue;
+    const isFoe=s.team!=='blue', near=dist(p,s)<s.range+80;
     const col=isFoe?'255,105,105':'90,175,255';
     ctx.save();
     ctx.beginPath(); ctx.arc(s.x,s.y,s.range,0,TAU);
-    ctx.fillStyle='rgba('+col+','+(near?.04:.02)+')'; ctx.fill();
-    ctx.strokeStyle='rgba('+col+','+(near?.42:.2)+')';
+    ctx.fillStyle='rgba('+col+','+(near?.045:.02)+')'; ctx.fill();
+    ctx.strokeStyle='rgba('+col+','+(near?.45:.22)+')';
     ctx.lineWidth=1.5; ctx.setLineDash([9,9]); ctx.stroke();
     ctx.restore();
   }
