@@ -46,7 +46,10 @@
   #btnHome{margin-top:5px;background:rgba(90,180,255,.12);border-color:rgba(110,190,255,.55);color:#9ad4ff;}
   #btnHome:hover{background:rgba(90,180,255,.25);}
   #btnHome:disabled{opacity:.45;cursor:not-allowed;}
-  #shopStats{font-size:11.5px;color:#b9cbe0;line-height:1.75;margin-bottom:10px;padding:8px 10px;background:rgba(20,34,52,.6);border:1px solid #2a405c;border-radius:8px;}
+  #shopStats{font-size:11.5px;color:#b9cbe0;line-height:1.75;margin-bottom:10px;padding:7px 9px;background:rgba(20,34,52,.6);border:1px solid #2a405c;border-radius:8px;display:flex;flex-wrap:wrap;gap:5px 6px;}
+  #shopStats .stt{display:inline-flex;align-items:baseline;gap:4px;background:rgba(12,22,36,.85);border:1px solid #2a405c;border-radius:6px;padding:2px 8px;}
+  #shopStats .stt i{font-style:normal;color:#8fa8c4;font-size:11px;}
+  #shopStats .stt b{color:#ffe9a8;font-weight:800;font-size:12.5px;}
 
   /* 技能栏 */
   #skills{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;}
@@ -116,7 +119,10 @@
   .stages i{font-style:normal;color:#3a4f68;}
   .item.route>button{align-self:center;flex:none;}
   .item .ii{width:32px;height:32px;border-radius:8px;background:linear-gradient(140deg,#274a72,#12233a);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;}
-  .item .in{flex:1;min-width:0;} .item .in b{font-size:14px;} .item .in p{font-size:11.5px;color:#8fa8c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .item .in{flex:1;min-width:0;} .item .in b{font-size:14px;} .item .in p{font-size:11.5px;color:#9fb2c8;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip;}
+  .item .in p .sv{font-style:normal;color:#ffd97a;font-weight:800;}
+  .item .in p.own{color:#8fb0d4;}
+  .item .in p.own .sv{color:#9fe8b0;}
   .item button{background:#f5c96b;color:#1a1305;border:none;border-radius:7px;padding:6px 11px;font-weight:800;font-size:12px;cursor:pointer;min-width:74px;}
   .item button:disabled{background:#2a3a4e;color:#6c8199;cursor:not-allowed;}
   #shop .close{position:absolute;right:14px;top:12px;background:none;border:none;color:#8fa8c4;font-size:20px;cursor:pointer;}
@@ -252,16 +258,18 @@
   }
   body.mobile.force-landscape #shop h3{font-size:14px;margin-bottom:2px;}
   body.mobile.force-landscape #shop .tip{font-size:9.5px;margin-bottom:3px;}
-  body.mobile.force-landscape #shopStats{font-size:9px;line-height:1.3;margin-bottom:4px;padding:3px 6px;}
+  body.mobile.force-landscape #shopStats{font-size:9px;line-height:1.2;margin-bottom:4px;padding:3px 5px;gap:3px 4px;}
+  body.mobile.force-landscape #shopStats .stt{padding:1px 5px;gap:3px;border-radius:5px;}
+  body.mobile.force-landscape #shopStats .stt i{font-size:8.5px;}
+  body.mobile.force-landscape #shopStats .stt b{font-size:10px;}
   body.mobile.force-landscape #items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 7px;}
   body.mobile.force-landscape .item{padding:4px 7px;gap:6px;margin-bottom:0;}
-  body.mobile.force-landscape .item.route .in b{font-size:10px;gap:4px;}
+  body.mobile.force-landscape .item.route .in b{font-size:10px;gap:4px;line-height:1.25;}
   body.mobile.force-landscape .item.route .in b em{font-size:9px;}
-  body.mobile.force-landscape .stages{margin-top:1px;gap:2px;}
-  body.mobile.force-landscape .stages .st{width:11px;height:11px;font-size:7.5px;}
+  body.mobile.force-landscape .stages{display:none;}
   body.mobile.force-landscape .item .ii{width:22px;height:22px;font-size:12px;}
   body.mobile.force-landscape .item .in b{font-size:11px;}
-  body.mobile.force-landscape .item .in p{font-size:8.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.mobile.force-landscape .item .in p{font-size:9.5px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;}
   body.mobile.force-landscape .item button{padding:3px 7px;min-width:56px;font-size:9px;}
   body.mobile.force-landscape #shop .close{right:8px;top:5px;font-size:16px;}
   body.mobile #mBtns button{width:50px;height:50px;font-size:21px;}
@@ -1222,18 +1230,28 @@ function statsLine(h){
     ' · 攻速 '+h.aspd.toFixed(2)+' · 暴击 '+Math.round(h.crit*100)+'% · 吸血 '+Math.round(h.lifesteal*100)+
     '% · 冷却 '+Math.round(h.cdr*100)+'% · 减控 '+Math.round((h.tenacity||0)*100)+'% · 移速 '+Math.round(h.ms);
 }
+function numHi(txt){
+  return String(txt).replace(/(\+?\d+(?:\.\d+)?%?)/g,'<em class="sv">$1</em>');
+}
+function statsHtml(h){
+  const arr=[['攻击',Math.round(h.ad)],['法强',Math.round(h.ap)],['物抗',Math.round(h.armor)],['魔抗',Math.round(h.mr||0)],
+    ['攻速',h.aspd.toFixed(2)],['暴击',Math.round(h.crit*100)+'%'],['吸血',Math.round(h.lifesteal*100)+'%'],
+    ['冷却',Math.round(h.cdr*100)+'%'],['减控',Math.round((h.tenacity||0)*100)+'%'],['移速',Math.round(h.ms)]];
+  return arr.map(([k,v])=>'<span class="stt"><i>'+k+'</i><b>'+v+'</b></span>').join('');
+}
 function renderShop(){
   const p=G.player, box=document.getElementById('items');
   document.getElementById('shopGold').textContent=Math.floor(p.gold);
-  document.getElementById('shopStats').textContent=statsLine(p);
+  document.getElementById('shopStats').innerHTML=statsHtml(p);
   box.innerHTML='';
   ROUTES.forEach(r=>{
     const t=p.gear[r.id]||0, cur=t>0?r.steps[t-1]:null, next=t<3?r.steps[t]:null;
     const stages=[0,1,2].map(i=>'<span class="st'+(i<t?' done':(i===t?' now':''))+'">'+(i+1)+'</span>').join('<i>→</i>');
     const d=document.createElement('div'); d.className='item route';
+    const curLine=cur?('<p class="own">当前属性：'+numHi(cur.desc)+'</p>'):'';
+    const nextLine=next?('<p>下一级 '+next.name+' · '+numHi(next.desc)+'</p>'):'';
     d.innerHTML='<div class="ii">'+r.icon+'</div><div class="in"><b>'+r.name+'路线 <em>'+(cur?('Lv.'+t+' '+cur.name):'未购买')+'</em></b>'+
-      '<p>'+(next?('下一级：'+next.name+' · '+next.desc):('已满级：'+cur.desc))+'</p>'+
-      '<div class="stages">'+stages+'</div></div>';
+      curLine+nextLine+'<div class="stages">'+stages+'</div></div>';
     const btn=document.createElement('button');
     btn.textContent=next?(t===0?('购买 '+next.cost):('升级 +'+next.cost)):'已满级';
     btn.disabled=!next || p.gold<next.cost || (t===0 && p.items.length>=6);
@@ -1286,6 +1304,8 @@ function updateEquip(p){
     if(it){
       d.textContent=r.icon; d.title=r.name+'路线 Lv.'+lv+' · '+it.name+' · '+it.desc;
       const s=document.createElement('span'); s.className='lv'; s.textContent=lv; d.appendChild(s);
+      d.style.cursor='pointer';
+      d.onclick=()=>{ toast(r.name+' Lv.'+lv+' '+it.name+' · '+it.desc); if(!paused && G && !G.over) toggleShop(); };
     }
     box.appendChild(d);
   }
