@@ -606,7 +606,7 @@ function dealDamage(target, amount, src, opts){
   burst(target.x,target.y,col,4,120);
 
   if(src && src.kind==='hero'){
-    if(target.kind==='hero') src.aggroT=G.time;
+    if(target.kind==='hero' || target.kind==='tower' || target.kind==='nexus') src.aggroT=G.time;
     if(target.kind==='minion' && target.team!==src.team && !target._counted){
       target._counted=true; src.cs++; src.gold+=22; addXp(src,26);
     }
@@ -974,9 +974,9 @@ function updateMinion(m,dt){
   const et=enemyTeam(m.team);
   let tgt=null,bd=1e9;
   const eh=(m.team==='blue')?G.enemy:G.player;
-  if(!eh.dead){ const d=dist(m,eh); if(d<180 && d<bd){bd=d;tgt=eh;} }
-  for(const o of G.minions) if(o.team===et && o.hp>0 && o!==m){ const d=dist(m,o); if(d<180 && d<bd){bd=d;tgt=o;} }
-  for(const s of G.structures) if(s.team===et && s.alive && structureAttackable(s)){ const d=dist(m,s); if(d<180 && d<bd){bd=d;tgt=s;} }
+  if(!eh.dead){ const d=dist(m,eh); if(d<210 && d<bd){bd=d;tgt=eh;} }
+  for(const o of G.minions) if(o.team===et && o.hp>0 && o!==m){ const d=dist(m,o); if(d<210 && d<bd){bd=d;tgt=o;} }
+  for(const s of G.structures) if(s.team===et && s.alive && structureAttackable(s)){ const d=dist(m,s); if(d<210 && d<bd){bd=d;tgt=s;} }
 
   if(tgt){
     m.target=tgt;
@@ -1201,6 +1201,8 @@ function buildSkills(){
     const d=document.createElement('div'); d.className='sk act'; d.title=s.desc;
     d.innerHTML='<span class="k">'+s.k+'</span><span class="n">'+s.name+'</span><span class="cost">'+s.mp+'</span><div class="cd"></div>';
     d.onclick=()=>castSkill(p,i);
+    d.onmouseenter=()=>{ hoverSkill=i; };
+    d.onmouseleave=()=>{ if(hoverSkill===i) hoverSkill=-1; };
     box.appendChild(d);
   });
 }
@@ -1296,7 +1298,11 @@ function buildMobileUI(){
   G.player.skills.forEach((s,i)=>{
     const b=document.createElement('button'); b.className='mSk'; b.dataset.i=i;
     b.innerHTML='<span class="mk">'+s.k+'</span><span class="mn">'+s.name+'</span><div class="mcd"></div>';
-    b.addEventListener('pointerdown',ev=>{ ev.preventDefault(); ev.stopPropagation(); mobileCast(i); });
+    b.addEventListener('pointerdown',ev=>{
+      ev.preventDefault(); ev.stopPropagation();
+      hoverSkill=i; setTimeout(()=>{ if(hoverSkill===i) hoverSkill=-1; },800);
+      mobileCast(i);
+    });
     box.appendChild(b);
   });
 }
@@ -1358,7 +1364,13 @@ function updateJoy(e){
   const sb=$('mShopBtn'); if(sb) sb.addEventListener('click',()=>{ if(G && !G.over && !paused) toggleShop(); });
   const hb=$('mHomeBtn'); if(hb) hb.addEventListener('click',recall);
   const pb=$('mPauseBtn'); if(pb) pb.addEventListener('click',()=>{ if(!G||G.over) return; paused=!paused; toast(paused?'已暂停':'继续游戏'); pb.textContent=paused?'▶':'⏸'; });
-  const ab=$('mAtkBtn'); if(ab) ab.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); mobileAttack(); });
+  const ab=$('mAtkBtn');
+  if(ab){
+    ab.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); showAtkRange=true; mobileAttack(); });
+    const hideAtk=()=>setTimeout(()=>{ showAtkRange=false; },400);
+    ab.addEventListener('pointerup',hideAtk);
+    ab.addEventListener('pointercancel',hideAtk);
+  }
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch' || !G || G.over || paused) return;
     if(G.player && !G.player.dead){ const p=canvasPos(e); G.player.move={x:p.x,y:p.y}; }
@@ -1946,6 +1958,7 @@ function render(){
   ctx.save();
   if(G.shake>0) ctx.translate(rand(-1,1)*G.shake*0.5,rand(-1,1)*G.shake*0.5);
   drawMap();
+  drawRanges();
   drawZones();
   drawStructures();
   drawMinions();
@@ -1956,6 +1969,48 @@ function render(){
   drawCursor();
   ctx.restore();
   drawMinimap();
+}
+
+/* ============ 射程范围可视化 ============ */
+let hoverSkill=-1, showAtkRange=false;
+function drawRanges(){
+  const p=G.player;
+  // 防御塔 / 水晶攻击范围
+  for(const s of G.structures){
+    if(!s.alive) continue;
+    const d=dist(p,s);
+    if(d>s.range+120) continue;
+    const near=d<s.range+s.r+60;
+    const isFoe=s.team!=='blue';
+    const col=isFoe?'255,105,105':'90,175,255';
+    ctx.save();
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.range,0,TAU);
+    ctx.fillStyle='rgba('+col+','+(near?.04:.02)+')'; ctx.fill();
+    ctx.strokeStyle='rgba('+col+','+(near?.42:.2)+')';
+    ctx.lineWidth=1.5; ctx.setLineDash([9,9]); ctx.stroke();
+    ctx.restore();
+  }
+  // 玩家普攻射程（含对塔的半径补偿）
+  if(p && !p.dead){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.range+26,0,TAU);
+    ctx.strokeStyle=showAtkRange?'rgba(245,201,107,.65)':'rgba(245,201,107,.2)';
+    ctx.lineWidth=showAtkRange?2:1.2; ctx.setLineDash([5,8]); ctx.stroke();
+    if(showAtkRange){ ctx.fillStyle='rgba(245,201,107,.05)'; ctx.fill(); }
+    ctx.restore();
+  }
+  // 技能释放范围（悬停/按住时显示）
+  if(hoverSkill>=0 && p && !p.dead){
+    const s=p.skills[hoverSkill];
+    if(s){
+      const r=s.radius || s.range || 200;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(p.x,p.y,r,0,TAU);
+      ctx.fillStyle='rgba(140,210,255,.1)'; ctx.fill();
+      ctx.strokeStyle='rgba(140,210,255,.6)'; ctx.lineWidth=1.8; ctx.setLineDash([7,6]); ctx.stroke();
+      ctx.restore();
+    }
+  }
 }
 
 /* ============ 主循环 ============ */
