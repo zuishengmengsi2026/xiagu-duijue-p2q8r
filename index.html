@@ -102,6 +102,19 @@
   .optBtns button:hover{border-color:#f5c96b;}
   .optBtns button.on{background:rgba(245,201,107,.16);border-color:#f5c96b;color:#f5c96b;font-weight:700;}
   #start .foot{color:#6c8199;font-size:12px;margin-top:14px;letter-spacing:1px;}
+  /* 房间对决 */
+  #roomBox{width:100%;max-width:720px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  #roomJoining{display:flex;gap:6px;align-items:center;justify-content:center;}
+  #roomCodeIn{width:130px;padding:5px 8px;border-radius:7px;border:1px solid #2e4a6b;background:#0d1724;color:#ffe9a8;font-size:13px;text-align:center;letter-spacing:2px;outline:none;text-transform:uppercase;user-select:text;-webkit-user-select:text;}
+  #roomCodeIn:focus{border-color:#f5c96b;}
+  #roomJoining button{background:linear-gradient(90deg,#c99a2e,#f5c96b);color:#1a1305;border:none;border-radius:7px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer;}
+  #roomDisplay{display:flex;flex-direction:column;align-items:center;gap:5px;}
+  #roomCodeRow{font-size:12px;color:#8fa8c4;display:flex;align-items:baseline;gap:8px;}
+  #roomCodeRow b{font-size:24px;letter-spacing:6px;color:#f5c96b;font-family:"Courier New",monospace;text-shadow:0 0 14px rgba(245,201,107,.35);}
+  #roomCodeRow em{font-style:normal;font-size:11px;color:#9ad4ff;border:1px solid rgba(110,190,255,.5);border-radius:5px;padding:1px 7px;cursor:pointer;}
+  #roomStatus{font-size:12px;color:#b9cbe0;text-align:center;line-height:1.5;}
+  #roomHint{font-size:11px;color:#6c8199;text-align:center;line-height:1.4;}
+  .optBtns button.go{background:rgba(245,201,107,.2);border-color:#f5c96b;color:#ffe9a8;font-weight:700;}
 
   /* 商店 */
   #shop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:690px;max-height:90vh;overflow-x:hidden;overflow-y:auto;background:rgba(9,16,26,.97);border:1.5px solid #f5c96b;border-radius:14px;padding:14px 18px;z-index:40;display:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
@@ -252,6 +265,23 @@
   body.mobile.force-landscape .optBtns button{padding:2px 7px;font-size:9px;border-radius:5px;}
   body.mobile.force-landscape .hcard .hportrait{width:62px;height:65px;}
   body.mobile.force-landscape #btnStart{padding:6px 30px;font-size:14px;letter-spacing:2px;flex:none;}
+  /* 房间对决：手机横版压缩成紧凑卡片，保证一屏放得下 */
+  body.mobile.force-landscape #start.room-mode h1{font-size:17px;line-height:1.15;}
+  body.mobile.force-landscape #start.room-mode .sub{margin:1px 0 4px;font-size:9px;}
+  body.mobile.force-landscape #start.room-mode #heroes{gap:6px;margin-bottom:5px;}
+  body.mobile.force-landscape #start.room-mode .hcard{display:flex;align-items:center;gap:6px;padding:4px 8px;}
+  body.mobile.force-landscape #start.room-mode .hcard .skl{display:none;}
+  body.mobile.force-landscape #start.room-mode .hcard .hportrait{width:44px;height:46px;margin:0;flex:none;}
+  body.mobile.force-landscape #start.room-mode .hcard h3{font-size:12px;line-height:1.15;}
+  body.mobile.force-landscape #start.room-mode .hcard .role{font-size:8px;margin-bottom:1px;}
+  body.mobile.force-landscape #start.room-mode .hcard .stats{margin-top:0;padding-top:0;border-top:none;font-size:8.5px;gap:1px 6px;flex-wrap:wrap;}
+  body.mobile.force-landscape #start.room-mode .opts{gap:2px;margin-bottom:4px;}
+  body.mobile.force-landscape #start.room-mode #roomCodeRow b{font-size:18px;letter-spacing:5px;}
+  body.mobile.force-landscape #start.room-mode #roomStatus{font-size:10px;line-height:1.35;}
+  body.mobile.force-landscape #start.room-mode #roomHint{font-size:9px;}
+  body.mobile.force-landscape #start.room-mode #roomCodeIn{width:98px;padding:3px 6px;font-size:11px;}
+  body.mobile.force-landscape #start.room-mode #roomJoining button{padding:3px 10px;font-size:10px;}
+  body.mobile.force-landscape #start.room-mode .foot{font-size:8.5px;margin-top:3px;}
   body.mobile.force-landscape #start .foot{margin-top:5px;font-size:9px;letter-spacing:0;}
   /* 商店：手机横版下 2 列铺开，10 条升级路线一屏全显示，无需滑动 */
   body.mobile.force-landscape #shop{
@@ -355,11 +385,28 @@
   <div class="sub">单机 1v1 MOBA · 选择你的英雄</div>
   <div id="heroes"></div>
   <div class="opts">
-    <div class="optRow"><span>人机难度</span><div class="optBtns" id="diffOpts"></div></div>
-    <div class="optRow"><span>敌方英雄</span><div class="optBtns" id="foeOpts"></div></div>
+    <div class="optRow"><span>玩法</span><div class="optBtns" id="modeOpts"></div></div>
+    <div class="optRow" id="rowDiff"><span>人机难度</span><div class="optBtns" id="diffOpts"></div></div>
+    <div class="optRow" id="rowFoe"><span>敌方英雄</span><div class="optBtns" id="foeOpts"></div></div>
+    <div id="roomBox" style="display:none">
+      <div class="optBtns" id="roomRoles">
+        <button id="roomCreateBtn">创建房间</button>
+        <button id="roomJoinPickBtn">加入房间</button>
+      </div>
+      <div id="roomJoining" style="display:none">
+        <input id="roomCodeIn" type="text" maxlength="6" placeholder="输入房间号" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+        <button id="roomGoBtn">进入</button>
+      </div>
+      <div id="roomDisplay" style="display:none">
+        <div id="roomCodeRow"></div>
+        <div id="roomStatus"></div>
+        <div class="optBtns" id="roomActs"></div>
+      </div>
+      <div id="roomHint"></div>
+    </div>
   </div>
   <button id="btnStart">开始对局</button>
-  <div class="foot">推掉第一座防御塔或拿到 1 个人头即获胜 · 完全离线</div>
+  <div class="foot" id="startFoot">推掉第一座防御塔或拿到 1 个人头即获胜 · 完全离线</div>
 </div>
 
 <div id="shop">
@@ -572,12 +619,41 @@ function startGame(playerKey){
   const bs=makeStructures('blue'), rs=makeStructures('red');
   G={
     player:blue, enemy:red, diff:selDiff, time:0, over:false, overWin:false,
-    minions:[], projectiles:[], zones:[], parts:[], texts:[],
+    minions:[], projectiles:[], zones:[], parts:[], texts:[], ev:[], mid:0,
     structures:[...bs.towers,...rs.towers,bs.nexus,rs.nexus],
     towersBy:{blue:bs.towers,red:rs.towers}, nexusBy:{blue:bs.nexus,red:rs.nexus},
-    waveT:5, waveN:0, killsBlue:0, killsRed:0, shake:0, paused:false
+    waveT:5, waveN:0, killsBlue:0, killsRed:0, shake:0, paused:false, room:null
   };
   paused=false; running=true; lastT=performance.now();
+  _eqKey='';
+  buildSkills(); updateHUD(true); buildMobileUI(); resetJoy();
+  cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(loop);
+}
+
+/* ============ 双人房间开局 ============ */
+/* 房主执蓝方（本地权威模拟），加入者执红方（收快照渲染、把操作发给房主） */
+function startRoomGame(myKey, foeKey, role, hostKey, guestKey){
+  myKey=HEROES[myKey]?myKey:'blade'; foeKey=HEROES[foeKey]?foeKey:(myKey==='blade'?'mage':'blade');
+  const my=makeHero(myKey, role==='host'?'blue':'red');
+  const foe=makeHero(foeKey, role==='host'?'red':'blue');
+  const bs=makeStructures('blue'), rs=makeStructures('red');
+  G={
+    player:my, enemy:foe, diff:'room', room:role, time:0, over:false, overWin:false, overReason:'',
+    minions:[], projectiles:[], zones:[], parts:[], texts:[], ev:[], mid:0,
+    structures:[...bs.towers,...rs.towers,bs.nexus,rs.nexus],
+    towersBy:{blue:bs.towers,red:rs.towers}, nexusBy:{blue:bs.nexus,red:rs.nexus},
+    waveT:5, waveN:0, killsBlue:0, killsRed:0, shake:0, paused:false,
+    hostKey:hostKey||(role==='host'?myKey:foeKey), guestKey:guestKey||(role==='host'?foeKey:myKey)
+  };
+  paused=false; running=true; lastT=performance.now();
+  _eqKey=''; _shopSig='';
+  if(role==='host'){
+    Room.phase='playing'; Room.warned=false; Room.lastGuest=performance.now(); Room.snapT=0;
+  } else {
+    Room.phase='playing'; Room.warned=false; Room.lastRx=performance.now(); Room.iT=0; Room.eqLv=1;
+    G._sell={};
+  }
   buildSkills(); updateHUD(true); buildMobileUI(); resetJoy();
   cancelAnimationFrame(rafId);
   rafId=requestAnimationFrame(loop);
@@ -597,11 +673,11 @@ function canvasPos(e){
 cv.addEventListener('mousemove',e=>{ mouse=canvasPos(e); });
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousedown',e=>{
-  if(!running||G.over) return;
+  if(!running||G.over||paused) return;
   if(e.button===2||e.button===0){
     const p=canvasPos(e);
-    if(e.button===2){ G.player.move={x:p.x,y:p.y}; }
-    else { G.player.move={x:p.x,y:p.y}; }
+    if(G.room==='guest') guestMoveTo(p.x,p.y);
+    else G.player.move={x:p.x,y:p.y};
   }
 });
 const CODE_KEY={KeyQ:'q',KeyW:'w',KeyE:'e',KeyR:'r',KeyB:'b',KeyP:'p',KeyH:'h'};
@@ -612,12 +688,12 @@ window.addEventListener('keydown',e=>{
   if(keys[k]) return;
   keys[k]=true;
   if(!running) return;
-  if(k==='p'){ paused=!paused; toast(paused?'已暂停 · 按 P 继续':'继续游戏'); return; }
+  if(k==='p'){ if(G.room){ toast('房间对决中不能暂停'); return; } paused=!paused; toast(paused?'已暂停 · 按 P 继续':'继续游戏'); return; }
   if(G.over) return;
   if(k==='b'){ toggleShop(); return; }
   if(k==='h'){ if(!paused) recall(); return; }
   const idx='qwer'.indexOf(k);
-  if(idx>=0 && !paused) castSkill(G.player,idx);
+  if(idx>=0 && !paused){ if(G.room==='guest') roomGuestCast(idx); else castSkill(G.player,idx); }
 });
 window.addEventListener('keyup',e=>{
   const ae=document.activeElement;
@@ -632,22 +708,30 @@ function toast(msg){
 }
 
 /* ============ 回城 ============ */
+function recallHero(h){
+  if(!G || G.over || !h || h.dead) return;
+  const f=BASES[h.team].fountain;
+  h.x=f.x+rand(-10,10); h.y=f.y+rand(-10,10);
+  h.move=null; h.castAnim=0; h.dash=null;
+  burst(h.x,h.y,'#7fe3ff',30,240);
+  floatText(h.x,h.y-46,'回城','#9ad4ff');
+  if(h===G.player){ toast('已回到己方泉水，正在快速回血'); updateHUD(true); }
+}
 function recall(){
   if(!G || G.over || paused || !G.player || G.player.dead) return;
-  const p=G.player, f=BASES[p.team].fountain;
-  p.x=f.x+rand(-10,10); p.y=f.y+rand(-10,10);
-  p.move=null; p.castAnim=0;
-  burst(p.x,p.y,'#7fe3ff',30,240);
-  floatText(p.x,p.y-46,'回城','#9ad4ff');
-  toast('已回到己方泉水，正在快速回血');
-  updateHUD(true);
+  if(G.room==='guest'){ roomSend({t:'a', a:'recall'}); return; }
+  recallHero(G.player);
 }
 
 /* ============ 战斗核心 ============ */
-function floatText(x,y,txt,color){ G.texts.push({x,y,txt,color,t:1.1,vy:-38}); }
+function floatText(x,y,txt,color){
+  G.texts.push({x,y,txt,color,t:1.1,vy:-38});
+  if(G.room==='host' && G.ev){ G.ev.push([0,Math.round(x),Math.round(y),String(txt),color]); if(G.ev.length>90) G.ev.splice(0,G.ev.length-90); }
+}
 function burst(x,y,color,n,spd){
   for(let i=0;i<n;i++){ const a=rand(0,TAU),v=rand(30,spd||180);
     G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.25,.6),max:.6,color,r:rand(1.5,4)}); }
+  if(G.room==='host' && G.ev){ G.ev.push([1,Math.round(x),Math.round(y),color,n||0,Math.round(spd||0)]); if(G.ev.length>90) G.ev.splice(0,G.ev.length-90); }
 }
 function enemyTeam(t){ return t==='blue'?'red':'blue'; }
 function aimPoint(h){ return h===G.player? {x:mouse.x,y:mouse.y} : (h.aim||{x:h.x+1,y:h.y}); }
@@ -781,7 +865,7 @@ function castSkill(h, idx, aimOverride){
     G.zones.push({team:h.team,owner:h,x:clamp(aim.x,30,W-30),y:clamp(aim.y,30,H-30),r:s.radius,
       t:s.delay,maxT:s.delay,dmg,color:s.color,magic:s.magic,slow:s.slow,slowDur:s.slowDur});
   }
-  if(h===G.player){ h.cds[idx]=s.cd; updateHUD(true); }
+  if(h===G.player){ updateHUD(true); }
 }
 
 function allEnemiesOf(h){
@@ -827,7 +911,7 @@ function updateHero(h, dt){
   const f=BASES[h.team].fountain;
   const inCombat=(G.time-(h.lastHitT===undefined?-99:h.lastHitT))<2.5;
   if(dist(h,f)<FOUNTAIN_R){
-    const healFast=(h===G.player)?true:!inCombat;
+    const healFast=(h===G.player || G.room)?true:!inCombat;
     const rate=healFast?0.14:0.01;
     const wasHurt=h.hp<h.maxhp;
     h.hp=Math.min(h.maxhp,h.hp+h.maxhp*rate*dt);
@@ -1024,7 +1108,7 @@ function spawnWave(){
       {hp:74,ad:22,range:145,ms:112,r:10,type:'ranged'}
     ];
     defs.forEach(d=>{
-      G.minions.push({kind:'minion',team,type:d.type,
+      G.minions.push({kind:'minion',id:++G.mid,team,type:d.type,
         x:nb.x+rand(-14,14), y:nb.y+rand(-14,14),
         hp:Math.round(d.hp*sc),maxhp:Math.round(d.hp*sc),ad:d.ad*sc,armor:6,range:d.range,ms:d.ms,r:d.r,
         path,wp:0,atkT:rand(0,.7),flash:0,target:null,color:team==='blue'?'#5aa9ff':'#ff6b6b'});
@@ -1244,6 +1328,11 @@ function statsHtml(h){
 }
 /* 卖出返还：买后 10 秒内原价，超时折损 5% */
 function sellInfo(p,id){
+  if(G && G.room==='guest'){
+    const m=(G._sell||{})[id];
+    if(!m) return null;
+    return {paid:0, refund:m[0], fresh:!!m[1]};
+  }
   const r=ROUTES.find(x=>x.id===id), t=p.gear[id]||0;
   if(!r || t<=0) return null;
   const times=p.buyT[id]||[];
@@ -1255,8 +1344,25 @@ function sellInfo(p,id){
   }
   return {paid, refund, fresh:allFresh};
 }
+function buyStep(h, rid){
+  const r=ROUTES.find(x=>x.id===rid); if(!r) return false;
+  const t=h.gear[rid]||0, step=r.steps[t]; if(!step) return false;
+  if(t===0 && h.items.length>=6) return false;
+  if(h.gold<step.cost) return false;
+  h.gold-=step.cost;
+  if(t===0) h.items.push(rid);
+  h.gear[rid]=t+1; (h.buyT[rid]=h.buyT[rid]||[]).push(G.time); recalcGear(h);
+  return true;
+}
+function sellStep(h, rid){
+  const rr=sellInfo(h, rid); if(!rr) return null;
+  h.gold+=rr.refund; delete h.gear[rid]; delete h.buyT[rid];
+  h.items=h.items.filter(x=>x!==rid); recalcGear(h);
+  return rr;
+}
 function renderShop(){
   const p=G.player, box=document.getElementById('items');
+  _shopSig=shopSig(p);
   document.getElementById('shopGold').textContent=Math.floor(p.gold);
   document.getElementById('shopStats').innerHTML=statsHtml(p);
   box.innerHTML='';
@@ -1273,11 +1379,10 @@ function renderShop(){
     btn.disabled=!next || p.gold<next.cost || (t===0 && p.items.length>=6);
     btn.onclick=()=>{
       if(!next) return;
+      if(G.room==='guest'){ roomSend({t:'a', a:'buy', id:r.id}); return; }
       if(t===0 && p.items.length>=6){ toast('装备栏已满（最多 6 件）'); return; }
       if(p.gold<next.cost) return;
-      p.gold-=next.cost;
-      if(t===0) p.items.push(r.id);
-      p.gear[r.id]=t+1; (p.buyT[r.id]=p.buyT[r.id]||[]).push(G.time); recalcGear(p);
+      buyStep(p, r.id);
       toast((t===0?'购买 ':'升级至 ')+next.name+'：'+next.desc);
       renderShop(); updateHUD(true);
     };
@@ -1288,13 +1393,10 @@ function renderShop(){
       const sb=document.createElement('button');
       sb.className='sell';
       sb.textContent='卖回 '+si.refund;
-      sb.title='已投入 '+si.paid+' 金币 · '+(si.fresh?'10 秒内原价退回':'超过 10 秒，折损 5%');
+      sb.title=(si.paid?('已投入 '+si.paid+' 金币 · '):'')+(si.fresh?'10 秒内原价退回':'超过 10 秒，折损 5%');
       sb.onclick=()=>{
-        const rr=sellInfo(p,r.id); if(!rr) return;
-        p.gold+=rr.refund;
-        delete p.gear[r.id]; delete p.buyT[r.id];
-        p.items=p.items.filter(x=>x!==r.id);
-        recalcGear(p);
+        if(G.room==='guest'){ roomSend({t:'a', a:'sell', id:r.id}); return; }
+        const rr=sellStep(p, r.id); if(!rr) return;
         toast('已卖回 '+cur.name+'，退回 '+rr.refund+' 金币'+(rr.fresh?'（原价）':'（折损 5%）'));
         renderShop(); updateHUD(true);
       };
@@ -1302,6 +1404,17 @@ function renderShop(){
     }
     d.appendChild(acts); box.appendChild(d);
   });
+}
+let _shopSig='', _ptrDown=false;
+window.addEventListener('pointerdown',()=>{_ptrDown=true;},true);
+window.addEventListener('pointerup',()=>{_ptrDown=false;},true);
+window.addEventListener('pointercancel',()=>{_ptrDown=false;},true);
+function shopSig(p){
+  return Math.floor(p.gold)+'|'+p.items.join(',')+'|'+JSON.stringify(p.gear)+'|'+(G&&G.room==='guest'?JSON.stringify(G._sell||{}):'');
+}
+function maybeRefreshShop(){
+  const el=$('shop'); if(!el || el.style.display!=='block' || !G || !G.player || _ptrDown) return;
+  if(shopSig(G.player)!==_shopSig) renderShop();
 }
 
 /* ============ HUD ============ */
@@ -1406,6 +1519,7 @@ function updateHUD(){
     });
     const ab=$('mAtkBtn'); if(ab) ab.classList.toggle('cool', p.atkT>0.05);
   }
+  maybeRefreshShop();
 }
 
 /* ============ 移动端触屏控件 ============ */
@@ -1428,6 +1542,7 @@ function buildMobileUI(){
 }
 function mobileCast(i){
   if(!G || G.over || paused || !G.player || G.player.dead) return;
+  if(G.room==='guest'){ const aim=autoAimPoint(G.player); roomGuestCast(i, aim.x, aim.y); return; }
   castSkill(G.player,i,autoAimPoint(G.player));
 }
 function mobileAttack(){
@@ -1437,7 +1552,8 @@ function mobileAttack(){
     p.atkT=0; // 有目标在射程内，立刻触发一次普攻
   } else {
     const aim=autoAimPoint(p);
-    p.move={x:aim.x,y:aim.y}; // 不在射程内，自动靠近最近敌人
+    if(G.room==='guest') guestMoveTo(aim.x, aim.y);
+    else p.move={x:aim.x,y:aim.y}; // 不在射程内，自动靠近最近敌人
   }
 }
 function autoAimPoint(h){
@@ -1457,9 +1573,13 @@ function autoAimPoint(h){
   return {x:h.x+(h.face?h.face.x:1)*300, y:h.y+(h.face?h.face.y:0)*300};
 }
 function resetJoy(){
+  const wasJoy=joy.active && joy.mag>0.22;
   joy.active=false; joy.id=null; joy.x=0; joy.y=0; joy.mag=0;
   const k=$('joyKnob'); if(k) k.style.transform='translate(0px,0px)';
-  if(G && G.player && !G.player.dead && G.player.move) G.player.move=null;
+  if(G && G.player && !G.player.dead){
+    if(G.room==='guest'){ if(wasJoy){ G._pred=null; roomSend({t:'mv', x:null}); } }
+    else if(G.player.move) G.player.move=null;
+  }
 }
 function updateJoy(e){
   const base=$('joyBase'), knob=$('joyKnob'); if(!base) return;
@@ -1483,7 +1603,7 @@ function updateJoy(e){
   }
   const sb=$('mShopBtn'); if(sb) sb.addEventListener('click',()=>{ if(G && !G.over && !paused) toggleShop(); });
   const hb=$('mHomeBtn'); if(hb) hb.addEventListener('click',recall);
-  const pb=$('mPauseBtn'); if(pb) pb.addEventListener('click',()=>{ if(!G||G.over) return; paused=!paused; toast(paused?'已暂停':'继续游戏'); pb.textContent=paused?'▶':'⏸'; });
+  const pb=$('mPauseBtn'); if(pb) pb.addEventListener('click',()=>{ if(!G||G.over) return; if(G.room){ toast('房间对决中不能暂停'); return; } paused=!paused; toast(paused?'已暂停':'继续游戏'); pb.textContent=paused?'▶':'⏸'; });
   const ab=$('mAtkBtn');
   if(ab){
     ab.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); showAtkRange=true; mobileAttack(); });
@@ -1493,7 +1613,7 @@ function updateJoy(e){
   }
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch' || !G || G.over || paused) return;
-    if(G.player && !G.player.dead){ const p=canvasPos(e); G.player.move={x:p.x,y:p.y}; }
+    if(G.player && !G.player.dead){ const p=canvasPos(e); if(G.room==='guest') guestMoveTo(p.x,p.y); else G.player.move={x:p.x,y:p.y}; }
   });
 })();
 
@@ -1724,7 +1844,7 @@ function drawMinions(){
     const blue=m.team==='blue', t=G.time, seed=(m.x+m.y)*0.03;
     const walk=m.move?Math.sin(t*12+seed):0;
     const bob=m.move?Math.abs(Math.sin(t*12+seed))*2:Math.sin(t*3+seed)*0.6;
-    const face=m.target?(m.target.x<m.x?-1:1):(blue?1:-1);
+    const face=(m._face!==undefined)?m._face:(m.target?(m.target.x<m.x?-1:1):(blue?1:-1));
     const main=blue?'#4a86d8':'#d95858', light=blue?'#8bc2ff':'#ff9b9b', dark=blue?'#254b7a':'#7a2a2a';
     const y=m.y-bob;
     ctx.save();
@@ -1760,7 +1880,7 @@ function drawMinions(){
       ctx.strokeStyle=light; ctx.lineWidth=1.2; ctx.stroke();
       poly([[-1,-23],[1,-23],[1,-27],[-1,-27]],light);
       poly([[-12,-8],[-6,-10],[-6,0],[-12,-2],[-13,-5]],light,'#1a2636',1);
-      const swing=m.atkT>0.9?Math.sin((1.1-m.atkT)/0.2*Math.PI)*0.8:0;
+      const swing=(m._swing!==undefined)?(m._swing?0.5:0):(m.atkT>0.9?Math.sin((1.1-m.atkT)/0.2*Math.PI)*0.8:0);
       ctx.save(); ctx.translate(8,-4); ctx.rotate(-0.3-swing);
       poly([[-1,0],[2,0],[2,-14],[0.5,-18],[-1,-14]],'#dfe8f2','#8fa8c4',.8);
       ctx.fillStyle='#f5c96b'; ctx.fillRect(-3,-1,7,2.5);
@@ -2298,7 +2418,7 @@ function update(dt){
   G.time+=dt;
   G.waveT-=dt;
   if(G.waveT<=0){ G.waveT=24; spawnWave(); }
-  updateAI(G.enemy,dt);
+  if(G.room!=='host') updateAI(G.enemy,dt);
   if(joy.active && joy.mag>0.22 && G.player && !G.player.dead){
     G.player.move={x:G.player.x+joy.x*180, y:G.player.y+joy.y*180};
   }
@@ -2321,24 +2441,599 @@ function update(dt){
 }
 function loop(now){
   const dt=Math.min(0.05,Math.max(0,(now-lastT)/1000)||0.016); lastT=now;
-  if(running && G && !paused && !G.over) update(dt);
+  if(running && G && !paused && !G.over){
+    if(G.room==='guest') updateGuest(dt); else update(dt);
+  }
+  if(G && G.room==='host' && !G.over) roomHostSendSnapshot();
   if(G) render();
   rafId=requestAnimationFrame(loop);
 }
 function endGame(win,reason){
   if(G.over) return;
-  G.over=true; G.overWin=win;
+  G.over=true; G.overWin=win; G.overReason=reason;
+  showOver(win,reason);
+  if(G.room==='host'){ Room.snapT=0; roomHostSendSnapshot(true); }
+  if(G.room==='guest') Room.phase='over';
+}
+function showOver(win,reason){
   const t=$('overTitle'); t.textContent=win?'胜利':'失败'; t.style.color=win?'#f5c96b':'#ff7b7b';
   const p=G.player;
   const tm=Math.floor(G.time);
-  $('overSub').innerHTML='用时 '+String(Math.floor(tm/60)).padStart(2,'0')+':'+String(tm%60).padStart(2,'0')+
-    ' · 等级 Lv.'+p.lv+' · 补刀 '+p.cs+' · 金币 '+Math.floor(p.gold)+'<br/>'+
-    (reason==='kill'
+  let line;
+  if(G.room){
+    line=reason==='kill'
+      ? (win?'你率先拿到 1 个人头，赢下这一局！':'对方率先拿到 1 个人头，赢下这一局。')
+      : reason==='tower'
+        ? (win?'你推掉了对方第一座防御塔，赢下这一局！':'你的第一座防御塔被推掉，对方赢下这一局。')
+        : (win?'你击破了对方水晶，赢下这一局！':'你的水晶被击破了。');
+  } else {
+    line=reason==='kill'
       ? (win?'率先拿到 1 个人头，蓝方获胜！':'敌方率先拿到 1 个人头，红方获胜。')
       : reason==='tower'
         ? (win?'推掉敌方第一座防御塔，蓝方获胜！':'己方第一座防御塔被推掉，红方获胜。')
-        : (win?'敌方水晶已被摧毁，蓝方获胜！':'己方水晶被摧毁，红方获胜。'));
+        : (win?'敌方水晶已被摧毁，蓝方获胜！':'己方水晶被摧毁，红方获胜。');
+  }
+  $('overSub').innerHTML='用时 '+String(Math.floor(tm/60)).padStart(2,'0')+':'+String(tm%60).padStart(2,'0')+
+    ' · 等级 Lv.'+p.lv+' · 补刀 '+p.cs+' · 金币 '+Math.floor(p.gold)+'<br/>'+line;
+  $('btnAgain').textContent=G.room?'返回房间':'再来一局';
   $('over').style.display='flex';
+}
+
+/* ================================================================
+   房间对决（双人）· 公共 MQTT 中转，免注册
+   房主执蓝方，跑本地权威模拟；加入者执红方，只发操作、收快照渲染
+   ================================================================ */
+function mqttEncLen(n){ const a=[]; do{ let d=n%128; n=Math.floor(n/128); if(n>0) d|=128; a.push(d); }while(n>0); return a; }
+function mqttEncStr(s){ const b=new TextEncoder().encode(s); const a=[b.length>>8,b.length&255]; for(let i=0;i<b.length;i++) a.push(b[i]); return a; }
+class MiniMqtt{
+  constructor(){ this.ws=null; this.buf=new Uint8Array(0); this.pid=1; this.connected=false; this.onmsg=null; this.onclose=null; }
+  connect(url, clientId, timeoutMs){
+    timeoutMs=timeoutMs||3800;
+    return new Promise((resolve,reject)=>{
+      let done=false, ws;
+      try{ ws=new WebSocket(url,'mqtt'); }catch(err){ reject(new Error('ctor')); return; }
+      ws.binaryType='arraybuffer';
+      const timer=setTimeout(()=>{ if(!done){ done=true; try{ws.close();}catch(_){} reject(new Error('timeout')); } }, timeoutMs);
+      ws.onopen=()=>{
+        try{
+          const body=[0,4,77,81,84,84,4,0x02,0,60,...mqttEncStr(clientId)];
+          ws.send(new Uint8Array([0x10,...mqttEncLen(body.length),...body]));
+        }catch(err){ if(!done){ done=true; clearTimeout(timer); reject(err); } }
+      };
+      ws.onerror=()=>{ if(!done){ done=true; clearTimeout(timer); reject(new Error('error')); } };
+      ws.onclose=()=>{ if(!done){ done=true; clearTimeout(timer); reject(new Error('closed')); } else if(this.onclose) this.onclose(); };
+      ws.onmessage=(ev)=>{
+        try{
+          const chunk=new Uint8Array(ev.data);
+          const merged=new Uint8Array(this.buf.length+chunk.length); merged.set(this.buf); merged.set(chunk,this.buf.length); this.buf=merged;
+          const b=this.buf; let off=0;
+          while(off<b.length){
+            if(b.length-off<2) break;
+            const type=b[off]>>4; let mul=1, len=0, i=off+1, ok=true;
+            while(true){ if(i>=b.length){ ok=false; break; } const d=b[i++]; len+=(d&127)*mul; mul*=128; if((d&128)===0) break; }
+            if(!ok) break;
+            if(b.length<i+len) break;
+            const body=b.subarray(i,i+len);
+            if(type===2){
+              const rc=body[1];
+              if(rc===0){ this.connected=true; this.ws=ws; done=true; clearTimeout(timer); try{ ws.send(new Uint8Array([0xC0,0])); }catch(_){} resolve(); }
+              else { done=true; clearTimeout(timer); try{ws.close();}catch(_){} reject(new Error('connack'+rc)); }
+            } else if(type===3){
+              const qos=(b[off]>>1)&3; let p=2;
+              const tl=(body[0]<<8)|body[1];
+              const topic=new TextDecoder().decode(body.subarray(p,p+tl)); p+=tl;
+              if(qos>0) p+=2;
+              const payload=new TextDecoder().decode(body.subarray(p));
+              if(this.onmsg) this.onmsg(topic,payload);
+            }
+            off=i+len;
+          }
+          this.buf=b.slice(off);
+        }catch(_){}
+      };
+    });
+  }
+  subscribe(topic){
+    if(!this.ws||this.ws.readyState!==1) return;
+    const body=[this.pid>>8, this.pid&255, ...mqttEncStr(topic), 0]; this.pid=(this.pid+1)&0xffff||1;
+    try{ this.ws.send(new Uint8Array([0x82,...mqttEncLen(body.length),...body])); }catch(_){}
+  }
+  publish(topic,text){
+    if(!this.ws||this.ws.readyState!==1) return false;
+    const tb=new TextEncoder().encode(topic), pb=new TextEncoder().encode(text);
+    const bl=2+tb.length+pb.length; const l=mqttEncLen(bl);
+    const pkt=new Uint8Array(1+l.length+bl); let i=0;
+    pkt[i++]=0x30; for(const x of l) pkt[i++]=x;
+    pkt[i++]=tb.length>>8; pkt[i++]=tb.length&255;
+    pkt.set(tb,i); i+=tb.length; pkt.set(pb,i);
+    try{ this.ws.send(pkt); return true; }catch(_){ return false; }
+  }
+  close(){ this.connected=false; try{ if(this.ws) this.ws.send(new Uint8Array([0xE0,0])); }catch(_){} try{ if(this.ws) this.ws.close(); }catch(_){} this.ws=null; }
+}
+
+const ROOM_BROKERS=[
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker-cn.emqx.io:8084/mqtt',
+  'wss://mqtt.eclipseprojects.io/mqtt',
+  'wss://test.mosquitto.org:8081'
+];
+const ROOM_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let uiMode='ai';
+const Room={
+  role:null, code:'', phase:'idle', err:'', want:null, gen:0,
+  links:[], pref:null,
+  guestJoined:false, guestHero:null, hostHero:null,
+  lastRx:0, lastGuest:0, snapT:0, infoT:0, hiT:0, iT:0, mvT:0, warned:false, reconnecting:false
+};
+function roomTopic(code, dir){ return 'xgdj1/'+code+'/'+dir; }
+function roomNewCode(){ let s=''; for(let i=0;i<4;i++) s+=ROOM_ALPHA[Math.floor(Math.random()*ROOM_ALPHA.length)]; return s; }
+function heroLabel(k){ return (HEROES[k]&&HEROES[k].name)||'—'; }
+
+/* ---- 收发 ---- */
+function roomCloseLinks(){
+  Room.gen=(Room.gen||0)+1;
+  for(const l of Room.links){ try{ l.mqtt.onmsg=null; l.mqtt.onclose=null; l.mqtt.close(); }catch(_){} }
+  Room.links=[]; Room.pref=null;
+}
+function roomLeave(){
+  if(Room.code){
+    if(Room.role==='guest') roomSend({t:'bye'});
+    else if(Room.role==='host' && Room.pref && Room.pref.connected){ try{ Room.pref.mqtt.publish(roomTopic(Room.code,'h'), JSON.stringify({t:'bye'})); }catch(_){} }
+  }
+  roomCloseLinks();
+  Room.role=null; Room.code=''; Room.phase='idle'; Room.want=null; Room.err=''; Room.reconnecting=false;
+  Room.guestJoined=false; Room.guestHero=null; Room.hostHero=null;
+  renderRoomUI();
+}
+function roomSend(obj){
+  if(!Room.code) return;
+  const txt=JSON.stringify(obj);
+  const links=Room.pref?[Room.pref]:Room.links.filter(l=>l.connected);
+  for(const l of links){ try{ l.mqtt.publish(roomTopic(Room.code,'g'), txt); }catch(_){} }
+}
+function roomHostSend(obj){
+  if(!Room.pref || !Room.pref.connected) return false;
+  try{ return Room.pref.mqtt.publish(roomTopic(Room.code,'h'), JSON.stringify(obj)); }catch(_){ return false; }
+}
+function roomBroadcastInfo(){
+  if(Room.role!=='host' || !Room.code) return;
+  const playing=!!(G && G.room==='host' && !G.over);
+  const links=Room.pref?[Room.pref]:Room.links.filter(l=>l.connected);
+  for(const l of links){
+    try{ l.mqtt.publish(roomTopic(Room.code,'h'), JSON.stringify({t:'room', hh:selKey, gh:Room.guestHero||null, st:playing?'playing':'lobby', sv:l.url})); }catch(_){}
+  }
+}
+function copyText(txt){
+  const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制房间号 '+txt); }catch(_){ toast('房间号：'+txt); } };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>toast('已复制房间号 '+txt),fb);
+  else fb();
+}
+
+/* ---- 连接（依次尝试多个公共中转） ---- */
+async function roomConnect(code, role){
+  roomCloseLinks();
+  const gen=Room.gen;
+  Room.code=code; Room.role=role; Room.phase='connecting'; Room.err='';
+  Room.guestJoined=false; Room.guestHero=null; Room.hostHero=null; Room.warned=false;
+  if(role==='host') Room.hostHero=selKey;
+  renderRoomUI();
+  const subDir=role==='host'?'g':'h';
+  const cid='xg'+role[0]+Math.random().toString(36).slice(2,9);
+  let ok=0;
+  for(let bi=0; bi<ROOM_BROKERS.length; bi++){
+    if(gen!==Room.gen) return;
+    if(Room.pref) break;
+    const url=ROOM_BROKERS[bi];
+    const mq=new MiniMqtt();
+    try{ await mq.connect(url, cid+'_'+bi, 3800); }catch(err){ continue; }
+    if(gen!==Room.gen){ try{ mq.close(); }catch(_){} return; }
+    const link={url:url, mqtt:mq, connected:true};
+    mq.onmsg=(topic,payload)=>{ roomOnMsg(link, payload); };
+    mq.onclose=()=>{ link.connected=false; };
+    Room.links.push(link);
+    mq.subscribe(roomTopic(code, subDir));
+    ok++;
+    if(ok===1){
+      if(role==='host'){
+        const playing=!!(G && G.room==='host' && !G.over);
+        Room.phase=playing?'playing':'waiting';
+        if(!playing) toast('房间已建立，房间号：'+Room.code);
+        Room.infoT=0; roomBroadcastInfo();
+      } else {
+        Room.phase=(G && G.room==='guest' && !G.over)?'playing':'joining';
+        if(Room.phase!=='playing') toast('已连上服务器，正在找房间…');
+        roomSend({t:'join', h:selKey});
+      }
+      renderRoomUI();
+    }
+  }
+  if(ok===0 && gen===Room.gen){ Room.phase='failed'; Room.err='连不上中转服务器，检查网络后再试'; renderRoomUI(); }
+}
+function roomReconnect(){
+  if(Room.reconnecting || !Room.code) return;
+  Room.reconnecting=true;
+  const code=Room.code, role=Room.role;
+  toast('连接中断，正在重连…');
+  roomConnect(code, role).then(()=>{ Room.reconnecting=false; },()=>{ Room.reconnecting=false; });
+}
+function roomTicker(){
+  if(!Room.code || Room.phase==='idle') return;
+  const now=performance.now();
+  const connected=Room.links.some(l=>l.connected);
+  if(!connected){ if(Room.phase!=='connecting') roomReconnect(); return; }
+  if(Room.role==='host'){
+    const playing=!!(G && G.room==='host' && !G.over);
+    if(!playing && Room.phase!=='connecting'){
+      if(now-(Room.infoT||0)>1200){
+        Room.infoT=now; roomBroadcastInfo();
+        if(Room.guestJoined && now-Room.lastGuest>7000){
+          Room.guestJoined=false; Room.guestHero=null;
+          if(Room.phase==='ready') Room.phase='waiting';
+          toast('对方已离开房间'); renderRoomUI();
+        }
+      }
+    }
+  } else if(Room.role==='guest'){
+    if(now-(Room.hiT||0)>1300){ Room.hiT=now; roomSend({t:'hi', h:selKey}); }
+    const inGame=!!(G && G.room==='guest' && !G.over);
+    if(inGame && now-(Room.iT||0)>100){ Room.iT=now; roomSend({t:'i', ax:Math.round(mouse.x), ay:Math.round(mouse.y)}); }
+    if(Room.phase==='lobby' && now-Room.lastRx>8000){ Room.phase='joining'; renderRoomUI(); }
+  }
+}
+setInterval(roomTicker, 200);
+
+/* ---- 消息分发 ---- */
+function roomOnMsg(link, payload){
+  let msg=null; try{ msg=JSON.parse(payload); }catch(_){ return; }
+  if(!msg || typeof msg!=='object' || !msg.t) return;
+  const now=performance.now();
+  Room.lastRx=now;
+  if(Room.role==='host') roomHostOnMsg(link, msg, now);
+  else roomGuestOnMsg(link, msg, now);
+}
+function roomHostOnMsg(link, msg, now){
+  if(msg.t==='join' || msg.t==='hi' || msg.t==='pick'){
+    if(Room.pref!==link) Room.pref=link;
+    Room.lastGuest=now; Room.warned=false;
+    if(msg.h && HEROES[msg.h] && Room.guestHero!==msg.h) Room.guestHero=msg.h;
+    Room.guestJoined=true;
+    const playing=!!(G && G.room==='host' && !G.over);
+    if(playing){
+      Room.phase='playing';
+      if(msg.t==='join'){ roomHostSend({t:'start', hh:G.hostKey, gh:G.guestKey}); Room.snapT=0; }
+    } else {
+      if(Room.phase==='waiting' || Room.phase==='connecting') Room.phase='ready';
+      if(Room.phase!=='ready') Room.phase='ready';
+      roomBroadcastInfo(); renderRoomUI();
+    }
+    return;
+  }
+  Room.lastGuest=now;
+  if(msg.t==='bye'){
+    Room.guestJoined=false; Room.guestHero=null;
+    if(Room.phase==='ready') Room.phase='waiting';
+    toast('对方离开了房间');
+    roomBroadcastInfo(); renderRoomUI();
+    return;
+  }
+  if(!G || G.room!=='host') return;
+  if(msg.t==='mv'){
+    if(msg.x===null || msg.x===undefined) G.enemy.move=null;
+    else G.enemy.move={x:clamp(msg.x,40,W-40), y:clamp(msg.y,40,H-40)};
+  } else if(msg.t==='i'){
+    if(typeof msg.ax==='number') G.enemy.aim={x:msg.ax, y:msg.ay};
+  } else if(msg.t==='a'){
+    roomHostAction(msg);
+  }
+}
+function roomGuestOnMsg(link, msg, now){
+  if((msg.t==='room'||msg.t==='s'||msg.t==='start'||msg.t==='m') && Room.pref!==link) Room.pref=link;
+  if(msg.t==='room'){
+    if(msg.hh) Room.hostHero=msg.hh;
+    if(Room.phase==='joining' || Room.phase==='lobby'){
+      if(Room.phase==='joining'){ toast('已进入房间 '+Room.code); renderRoomUI(); }
+      Room.phase='lobby';
+    }
+  } else if(msg.t==='bye'){
+    Room.phase='joining'; Room.pref=null; renderRoomUI(); toast('房主关闭了房间');
+  } else if(msg.t==='start'){
+    if(G && G.room==='guest' && !G.over && G.hostKey===msg.hh && G.guestKey===msg.gh){ Room.phase='playing'; return; }
+    const gh=(msg.gh && HEROES[msg.gh])?msg.gh:selKey;
+    const hh=(msg.hh && HEROES[msg.hh])?msg.hh:selKey;
+    Room.hostHero=hh; Room.phase='playing';
+    $('start').style.display='none'; $('over').style.display='none'; $('shop').style.display='none';
+    startRoomGame(gh, hh, 'guest', hh, gh);
+    toast('房间对决开始！你执红方');
+  } else if(msg.t==='s'){
+    if(G && G.room==='guest'){ applySnapshot(msg); }
+  } else if(msg.t==='m'){
+    if(msg.txt) toast(msg.txt);
+  }
+}
+
+/* ---- 房主：执行加入者的操作 ---- */
+function roomGuestMsg(txt){ roomHostSend({t:'m', txt:txt}); }
+function roomHostAction(msg){
+  if(!G || G.room!=='host') return;
+  const h=G.enemy;
+  if(msg.a==='cast'){
+    const i=msg.i|0, s=h.skills[i];
+    if(!s) return;
+    if(h.dead){ roomGuestMsg('你已阵亡，等复活再放技能'); return; }
+    if(h.cds[i]>0){ roomGuestMsg(s.name+' 冷却中'); return; }
+    if(h.mp<s.mp){ roomGuestMsg('蓝量不足'); return; }
+    castSkill(h, i, {x:Number(msg.x)||h.x, y:Number(msg.y)||h.y});
+    updateHUD(true);
+  } else if(msg.a==='atk'){
+    if(h.dead) return;
+    if(findAutoTarget(h)) h.atkT=0;
+    else h.move=autoAimPoint(h);
+  } else if(msg.a==='recall'){
+    if(h.dead) return;
+    recallHero(h); roomGuestMsg('已回到泉水');
+  } else if(msg.a==='buy'){
+    const r=ROUTES.find(x=>x.id===msg.id); if(!r) return;
+    const ok=buyStep(h, msg.id);
+    if(ok){ const t=h.gear[msg.id]; roomGuestMsg('购买成功：'+r.steps[t-1].name); }
+    else roomGuestMsg('金币不足，或装备栏已满');
+  } else if(msg.a==='sell'){
+    const rr=sellStep(h, msg.id);
+    if(rr) roomGuestMsg('已卖回，退回 '+rr.refund+' 金币'+(rr.fresh?'（原价）':'（折损 5%）'));
+    else roomGuestMsg('没有可卖的装备');
+  }
+}
+
+/* ---- 加入者：本地操作 → 发给房主 ---- */
+function roomGuestCast(i, ax, ay){
+  if(!G || G.room!=='guest' || G.over) return;
+  const p=G.player; if(!p || p.dead) return;
+  const s=p.skills[i]; if(!s) return;
+  if(p.cds[i]>0){ toast(s.name+' 冷却中'); return; }
+  if(p.mp<s.mp){ toast('蓝量不足'); return; }
+  const aim=(typeof ax==='number' && typeof ay==='number')?{x:ax,y:ay}:{x:mouse.x,y:mouse.y};
+  roomSend({t:'a', a:'cast', i:i, x:Math.round(aim.x), y:Math.round(aim.y)});
+}
+function guestMoveTo(x, y){
+  if(!G || G.room!=='guest' || G.over) return;
+  G._pred={x:clamp(x,40,W-40), y:clamp(y,40,H-40)};
+  roomSend({t:'mv', x:Math.round(x), y:Math.round(y)});
+}
+
+/* ---- 房主：状态快照 ---- */
+function snapHero(h){
+  return {
+    x:Math.round(h.x), y:Math.round(h.y),
+    hp:Math.round(h.hp), mhp:h.maxhp, mp:Math.round(h.mp), mmp:h.maxmp,
+    lv:h.lv, xp:Math.round(h.xp), nxp:h.nextXp,
+    ad:Math.round(h.ad), ap:Math.round(h.ap), ar:Math.round(h.armor), mr:Math.round(h.mr||0), ms:Math.round(h.ms),
+    rg:h.range, as:+(h.aspd||0).toFixed(2), cr:+(h.crit||0).toFixed(2), ls:+(h.lifesteal||0).toFixed(2),
+    cd:+(h.cdr||0).toFixed(2), tn:+(h.tenacity||0).toFixed(2),
+    gd:Math.floor(h.gold), cs:h.cs, it:h.items.slice(), gr:Object.assign({},h.gear),
+    cds:h.cds.map(c=>Math.round(c*10)/10), dd:h.dead?1:0, rt:+(h.respawnT||0).toFixed(1), sh:Math.round(h.shield||0),
+    bt:+(h.buffT||0).toFixed(1), ba:h.buffAspd||0, bm:h.buffMs||0,
+    st:+(h.slowT||0).toFixed(1), sa:h.slowAmt||0,
+    aa:+(h.atkAnim||0).toFixed(2), ca:+(h.castAnim||0).toFixed(2), fx:+(h.flash||0).toFixed(2),
+    fxn:h.face?h.face.x:1, fyn:h.face?h.face.y:0,
+    pt:+(h.passiveT||0).toFixed(1), mk:h.mark||0,
+    dT:+(h.deathT||0).toFixed(1), dX:Math.round(h.deathX||h.x), dY:Math.round(h.deathY||h.y)
+  };
+}
+function sellMapOf(h){
+  const m={};
+  for(const r of ROUTES){ const si=sellInfo(h, r.id); if(si) m[r.id]=[si.refund, si.fresh?1:0]; }
+  return m;
+}
+function buildSnapshot(){
+  const g=G, mn=[];
+  for(const m of g.minions){
+    if(m.hp<=0) continue;
+    const f=m.target?(m.target.x<m.x?-1:1):(m.team==='blue'?1:-1);
+    mn.push([m.id, m.team==='blue'?0:1, m.type==='ranged'?1:0, Math.round(m.x), Math.round(m.y), Math.round(m.hp), m.maxhp, m.move?1:0, f, (m.atkT>0.9)?1:0]);
+  }
+  const pr=[];
+  for(const p of g.projectiles) pr.push([Math.round(p.x), Math.round(p.y), Math.round(p.vx), Math.round(p.vy), p.color, p.width]);
+  const zn=[];
+  for(const z of g.zones) zn.push([Math.round(z.x), Math.round(z.y), z.r, +(z.t||0).toFixed(2), z.maxT||0.3, z.color, z.visualOnly?1:0]);
+  const st=g.structures.map(s=>[Math.round(s.hp), s.alive?1:0]);
+  return {
+    t:'s', tm:+g.time.toFixed(2), kb:g.killsBlue, kr:g.killsRed, wv:g.waveN,
+    hb:snapHero(g.player), hr:snapHero(g.enemy),
+    mn:mn, pr:pr, zn:zn, st:st,
+    ev:g.ev||[], sr:sellMapOf(g.enemy),
+    over:g.over?1:0, win:g.overWin?1:0, rs:g.overReason||''
+  };
+}
+function roomHostSendSnapshot(force){
+  if(!G || G.room!=='host') return;
+  const now=performance.now();
+  if(!force && now-(Room.snapT||0)<68) return;
+  Room.snapT=now;
+  const ok=roomHostSend(buildSnapshot());
+  if(ok && G.ev && G.ev.length) G.ev.length=0;
+}
+
+/* ---- 加入者：应用快照 ---- */
+function applyHeroSnap(h, d, isMe){
+  if(!h || !d) return;
+  if(h._initT===undefined){ h.x=d.x; h.y=d.y; h._tx=d.x; h._ty=d.y; h._initT=1; h._lv=d.lv; }
+  h._tx=d.x; h._ty=d.y;
+  if(isMe && d.lv>(h._lv||1)) toast('升级！Lv.'+d.lv);
+  h._lv=d.lv;
+  if(isMe && G){
+    if(d.dd) G._pred=null;
+    else if(G._pred && (Math.abs(d.x-h.x)>150 || Math.abs(d.y-h.y)>150)){ G._pred=null; h.x=d.x; h.y=d.y; }
+  }
+  h.hp=d.hp; h.maxhp=d.mhp; h.mp=d.mp; h.maxmp=d.mmp; h.lv=d.lv; h.xp=d.xp; h.nextXp=d.nxp;
+  h.ad=d.ad; h.ap=d.ap; h.armor=d.ar; h.mr=d.mr; h.ms=d.ms; h.range=d.rg; h.aspd=d.as;
+  h.crit=d.cr; h.lifesteal=d.ls; h.cdr=d.cd; h.tenacity=d.tn;
+  h.gold=d.gd; h.cs=d.cs; h.items=d.it.slice(); h.gear=Object.assign({},d.gr);
+  h.cds=d.cds.slice(); h.dead=!!d.dd; h.respawnT=d.rt; h.shield=d.sh;
+  h.buffT=d.bt; h.buffAspd=d.ba; h.buffMs=d.bm; h.slowT=d.st; h.slowAmt=d.sa;
+  h.atkAnim=d.aa; h.castAnim=d.ca; h.flash=d.fx; h.face={x:d.fxn, y:d.fyn};
+  h.passiveT=d.pt; h.mark=d.mk; h.deathT=d.dT; h.deathX=d.dX; h.deathY=d.dY;
+}
+function applySnapshot(s){
+  if(!G || G.room!=='guest') return;
+  Room.lastRx=performance.now(); Room.warned=false;
+  G.time=s.tm; G.killsBlue=s.kb; G.killsRed=s.kr; G.waveN=s.wv||0;
+  applyHeroSnap(G.enemy, s.hb, false);
+  applyHeroSnap(G.player, s.hr, true);
+  G._sell=s.sr||{};
+  const old=new Map(); for(const m of G.minions) old.set(m.id, m);
+  const out=[];
+  for(const a of s.mn||[]){
+    const id=a[0], team=a[1]?1:0, type=a[2]?1:0, x=a[3], y=a[4], hp=a[5], mhp=a[6], moving=a[7], face=a[8], swing=a[9];
+    let m=old.get(id);
+    if(m){ old.delete(id); m.tx=x; m.ty=y; }
+    else { m={kind:'minion', id:id, team:team?'red':'blue', type:type?'ranged':'melee', r:type?10:11, x:x, y:y, tx:x, ty:y, color:team?'#ff6b6b':'#5aa9ff'}; }
+    m.hp=hp; m.maxhp=mhp; m.flash=0;
+    m.move=moving?1:0; m._face=face; m._swing=swing?1:0;
+    out.push(m);
+  }
+  G.minions=out;
+  if(s.st && G.structures){ for(let i=0;i<s.st.length && i<G.structures.length;i++){ const st=G.structures[i]; st.hp=s.st[i][0]; st.alive=!!s.st[i][1]; } }
+  G.projectiles=(s.pr||[]).map(a=>({x:a[0],y:a[1],vx:a[2],vy:a[3],color:a[4],width:a[5]}));
+  G.zones=(s.zn||[]).map(a=>({x:a[0],y:a[1],r:a[2],t:a[3],maxT:a[4],color:a[5],visualOnly:!!a[6]}));
+  if(s.ev){ for(const e of s.ev){ if(e[0]===0) G.texts.push({x:e[1],y:e[2],txt:e[3],color:e[4],t:1.1,vy:-38}); else burst(e[1],e[2],e[3],e[4],e[5]); } }
+  if(s.over && !G.over){ G.over=true; G.overWin=!s.win; G.overReason=s.rs; showOver(!s.win, s.rs); Room.phase='over'; }
+  const playing=Room.phase==='playing'||Room.phase==='over';
+  if(!playing && G && G.room==='guest'){ $('start').style.display='none'; Room.phase='playing'; }
+}
+function updateGuest(dt){
+  const g=G; if(!g) return;
+  g.time+=dt;
+  const now=performance.now();
+  if(joy.active && joy.mag>0.22 && g.player && !g.player.dead){
+    const tx=g.player.x+joy.x*180, ty=g.player.y+joy.y*180;
+    g._pred={x:clamp(tx,40,W-40), y:clamp(ty,40,H-40)};
+    if(now-(Room.mvT||0)>80){ Room.mvT=now; roomSend({t:'mv', x:Math.round(tx), y:Math.round(ty)}); }
+  }
+  const k=Math.min(1, dt*14);
+  const p=g.player;
+  let pred=false;
+  if(p && !p.dead && g._pred){
+    const dx=g._pred.x-p.x, dy=g._pred.y-p.y, d=Math.hypot(dx,dy);
+    if(d<6){ g._pred=null; }
+    else{
+      let sp=p.ms+(p.buffMs?p.ms*p.buffMs:0); if(p.slowT>0) sp*=(1-p.slowAmt);
+      const st=Math.min(d, sp*dt);
+      p.x+=dx/d*st; p.y+=dy/d*st; p.face={x:dx/d,y:dy/d};
+      pred=true;
+    }
+  }
+  for(const h of [g.player,g.enemy]){
+    if(!h) continue;
+    if(h._tx!==undefined && !(h===g.player && pred)){ h.x+=(h._tx-h.x)*k; h.y+=(h._ty-h.y)*k; }
+    if(h.atkAnim>0) h.atkAnim=Math.max(0,h.atkAnim-dt);
+    if(h.castAnim>0) h.castAnim=Math.max(0,h.castAnim-dt);
+    if(h.flash>0) h.flash=Math.max(0,h.flash-dt);
+    if(h.dead && h.respawnT>0) h.respawnT=Math.max(0,h.respawnT-dt);
+    const moving=pred || Math.hypot((h._tx||h.x)-h.x, (h._ty||h.y)-h.y)>4;
+    h.move=(moving || (h===g.player && joy.active && joy.mag>0.22 && !h.dead))?1:0;
+  }
+  for(const m of g.minions){ m.x+=(m.tx-m.x)*k; m.y+=(m.ty-m.y)*k; }
+  for(const p of g.projectiles){ p.x+=p.vx*dt; p.y+=p.vy*dt; }
+  for(const z of g.zones){ z.t=Math.max(0,z.t-dt); }
+  updateFx(dt);
+  if(now-Room.lastRx>6000 && !Room.warned){ Room.warned=true; toast('和房主的连接断开了，正在重连…'); }
+  updateHUD();
+}
+
+/* ---- 房间大厅 / 界面 ---- */
+function renderRoomUI(){
+  const start=$('start'); if(!start || !$('roomBox')) return;
+  start.classList.toggle('room-mode', uiMode==='room');
+  $('roomBox').style.display=uiMode==='room'?'':'none';
+  $('rowDiff').style.display=uiMode==='room'?'none':'';
+  $('rowFoe').style.display=uiMode==='room'?'none':'';
+  $('btnStart').style.display=uiMode==='room'?'none':'';
+  $('startFoot').textContent=uiMode==='room'
+    ?'房间对决：两人各用一台设备，输入同一个房间号就能开打'
+    :'推掉第一座防御塔或拿到 1 个人头即获胜 · 完全离线';
+  const mo=$('modeOpts');
+  if(mo){
+    mo.innerHTML='';
+    [['ai','人机对战'],['room','房间对决']].forEach(([k,label])=>{
+      const b=document.createElement('button'); b.textContent=label; if(uiMode===k) b.className='on';
+      b.onclick=()=>{ if(uiMode===k) return; if(k==='ai' && Room.code) roomLeave(); uiMode=k; renderRoomUI(); };
+      mo.appendChild(b);
+    });
+  }
+  if(uiMode!=='room') return;
+  const ph=Room.phase, role=Room.role;
+  const show=(id,on)=>{ const el=$(id); if(el) el.style.display=on?'':'none'; };
+  show('roomRoles', ph==='idle' || ph==='failed');
+  show('roomJoining', ph==='idle' && Room.want==='guest');
+  show('roomDisplay', ph!=='idle' && ph!=='failed');
+  const codeRow=$('roomCodeRow'), status=$('roomStatus'), acts=$('roomActs');
+  if(!codeRow) return;
+  acts.innerHTML=''; codeRow.innerHTML='';
+  const addAct=(label,fn,cls)=>{ const b=document.createElement('button'); b.textContent=label; if(cls) b.className=cls; b.onclick=fn; acts.appendChild(b); };
+  if(ph==='idle'){
+    status.textContent = Room.want==='guest' ? '输入对方给你的 4 位房间号' : '点「创建房间」生成房间号，或点「加入房间」输入对方的房间号';
+  } else if(ph==='failed'){
+    status.textContent=Room.err||'连接失败'; addAct('再试一次',()=>roomConnect(Room.code, Room.role||'host'),'go');
+  } else if(ph==='connecting'){
+    status.textContent=(role==='host'?'正在创建房间 '+Room.code+'…':'正在连接房间 '+Room.code+'…');
+    addAct('取消',()=>roomLeave());
+  } else if(role==='host'){
+    codeRow.innerHTML='房间号 <b>'+Room.code+'</b> <em id="roomCopy">复制</em>';
+    const cp=$('roomCopy'); if(cp) cp.onclick=()=>copyText(Room.code);
+    if(ph==='waiting'){
+      status.textContent='把这串房间号告诉对方，等对方输入加入…';
+      addAct('换个房间号',()=>roomConnect(roomNewCode(),'host'));
+    } else if(ph==='ready'){
+      status.textContent='对方已进入房间'+(Room.guestHero?' · 对方选了 '+heroLabel(Room.guestHero):'')+' · 你选了 '+heroLabel(selKey);
+      addAct('开始对决', roomHostStart, 'go');
+    } else if(ph==='playing'){
+      status.textContent='对局进行中';
+    }
+    addAct('解散房间', ()=>roomLeave());
+  } else {
+    codeRow.innerHTML='房间号 <b>'+Room.code+'</b>';
+    if(ph==='joining'){
+      status.textContent='正在寻找房主的房间…（对方创建好后会自动进入）';
+      addAct('取消',()=>roomLeave());
+    } else if(ph==='lobby'){
+      status.textContent='已进入房间 · 房主选了 '+heroLabel(Room.hostHero)+' · 你选了 '+heroLabel(selKey)+' · 等房主开始';
+      addAct('离开房间',()=>roomLeave());
+    } else if(ph==='playing'){
+      status.textContent='对局进行中 · 你是红方';
+    } else if(ph==='over'){
+      status.textContent='本局结束 · 等房主准备下一局';
+      addAct('离开房间', ()=>roomLeave());
+    }
+  }
+}
+function onSelHeroChange(){
+  if(uiMode!=='room') return;
+  if(Room.role==='host' && Room.code){ Room.hostHero=selKey; roomBroadcastInfo(); renderRoomUI(); }
+  else if(Room.role==='guest' && Room.code){ roomSend({t:'pick', h:selKey}); }
+}
+function roomHostStart(){
+  if(Room.role!=='host' || Room.phase!=='ready' || !Room.code) return;
+  const hh=selKey;
+  const gh=(Room.guestHero && HEROES[Room.guestHero])?Room.guestHero:(Object.keys(HEROES).find(k=>k!==hh)||'blade');
+  Room.phase='playing';
+  roomHostSend({t:'start', hh:hh, gh:gh});
+  startRoomGame(hh, gh, 'host', hh, gh);
+  $('start').style.display='none'; $('over').style.display='none'; $('shop').style.display='none';
+  toast('房间对决开始！你执蓝方');
+}
+function backToLobby(){
+  running=false; paused=false; try{ cancelAnimationFrame(rafId); }catch(_){} rafId=0;
+  G=null;
+  $('over').style.display='none'; $('shop').style.display='none'; $('start').style.display='flex';
+  if(Room.role==='host'){
+    Room.guestJoined = Room.guestJoined && (performance.now()-Room.lastGuest < 9000);
+    if(!Room.guestJoined) Room.guestHero=null;
+    Room.phase=Room.guestJoined?'ready':'waiting';
+    roomBroadcastInfo();
+  } else if(Room.role==='guest'){
+    Room.phase='lobby';
+    roomSend({t:'hi', h:selKey});
+  }
+  renderRoomUI(); fit();
 }
 
 /* ============ 启动界面与缩放 ============ */
@@ -2352,7 +3047,7 @@ function buildStart(){
       '<div class="skl">'+(h.passive?'<div class="pas" title="'+h.passive.desc+'"><b>被动</b><span class="pn">'+h.passive.name+'</span> · '+h.passive.desc+'</div>':'')+
       h.skills.map(s=>'<div><b>'+s.k+'</b>'+s.name+'</div>').join('')+'</div>'+
       '<div class="stats"><span>生命 <b>'+h.hp+'</b></span><span>攻击 <b>'+h.ad+'</b></span><span>护甲 <b>'+h.armor+'</b></span></div>';
-    d.onclick=()=>{ selKey=h.key; buildStart(); };
+    d.onclick=()=>{ selKey=h.key; buildStart(); onSelHeroChange(); };
     box.appendChild(d);
     const pc=d.querySelector('canvas');
     if(pc){
@@ -2407,8 +3102,19 @@ $('btnStart').onclick=()=>{
 $('btnAgain').onclick=()=>{
   $('over').style.display='none';
   $('shop').style.display='none';
+  if(G && G.room){ backToLobby(); return; }
   startGame(selKey);
 };
+$('roomCreateBtn').onclick=()=>{ Room.want='host'; roomConnect(roomNewCode(),'host'); };
+$('roomJoinPickBtn').onclick=()=>{ Room.want='guest'; renderRoomUI(); const el=$('roomCodeIn'); if(el){ el.value=''; el.focus(); } };
+$('roomGoBtn').onclick=()=>{
+  const code=($('roomCodeIn').value||'').trim().toUpperCase();
+  if(code.length<4){ toast('房间号是 4 位字母数字'); return; }
+  if(Room.code) roomLeave();
+  roomConnect(code,'guest');
+};
+$('roomCodeIn').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
+$('roomCodeIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('roomGoBtn').click(); } });
 $('shopClose').onclick=()=>{ $('shop').style.display='none'; };
 $('btnShop').onclick=()=>{ if(G && !G.over && !paused) toggleShop(); };
 $('btnHome').onclick=recall;
@@ -2431,6 +3137,7 @@ function buildOpts(){
   });
 }
 buildOpts();
+renderRoomUI();
 fit();
 (()=>{
   const PASS='古灵精怪小恶魔';
