@@ -208,6 +208,13 @@
   #mAtkBtn span{font-size:10px;margin-top:2px;letter-spacing:1px;}
   #mAtkBtn:active{transform:scale(.94);background:rgba(245,201,107,.3);}
   #mAtkBtn.cool{opacity:.55;}
+  /* 回城：仿王者荣耀，放在底部普攻左侧，拇指可直接点 */
+  #mHomeBtn{position:absolute;right:244px;bottom:30px;width:62px;height:62px;border-radius:50%;
+    background:linear-gradient(160deg,#123852,#081522);border:2px solid #7fb8ff;color:#a8d8ff;
+    font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;touch-action:manipulation;box-shadow:0 0 14px rgba(110,190,255,.22);}
+  #mHomeBtn span{font-size:9px;margin-top:1px;letter-spacing:1px;}
+  #mHomeBtn:active{transform:scale(.94);background:rgba(110,190,255,.32);}
   .mSk{width:64px;height:64px;border-radius:50%;background:linear-gradient(160deg,#16283d,#0a131f);border:2px solid #3b5a80;color:#cfe0f5;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;overflow:hidden;touch-action:none;}
   .mSk:active{border-color:#f5c96b;}
   .mSk .mk{font-size:14px;color:#f5c96b;font-weight:800;line-height:1;}
@@ -382,12 +389,12 @@
   </div>
   <div id="mBtns">
     <button id="mShopBtn">🛒</button>
-    <button id="mHomeBtn">🏠</button>
     <button id="mPauseBtn">⏸</button>
     <button id="mSurrenderBtn">🏳</button>
     <button id="mExitBtn">🚪</button>
   </div>
   <div id="mSkills"></div>
+  <button id="mHomeBtn">🏠<span>回城</span></button>
   <button id="mAtkBtn">⚔<span>普攻</span></button>
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div id="rotateTip">建议横屏游玩，体验更佳</div>
@@ -1652,7 +1659,8 @@ function updateJoy(e){
     base.addEventListener('pointercancel',e=>{ if(joy.id===e.pointerId) resetJoy(); });
   }
   const sb=$('mShopBtn'); if(sb) sb.addEventListener('click',()=>{ if(G && !G.over && !paused) toggleShop(); });
-  const hb=$('mHomeBtn'); if(hb) hb.addEventListener('click',recall);
+  const hb=$('mHomeBtn');
+  if(hb) hb.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); recall(); });
   const pb=$('mPauseBtn'); if(pb) pb.addEventListener('click',()=>{ if(!G||G.over) return; if(G.room){ toast('房间对决中不能暂停'); return; } paused=!paused; toast(paused?'已暂停':'继续游戏'); pb.textContent=paused?'▶':'⏸'; });
   const ab=$('mAtkBtn');
   if(ab){
