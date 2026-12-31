@@ -208,13 +208,16 @@
   #mAtkBtn span{font-size:10px;margin-top:2px;letter-spacing:1px;}
   #mAtkBtn:active{transform:scale(.94);background:rgba(245,201,107,.3);}
   #mAtkBtn.cool{opacity:.55;}
-  /* 回城：仿王者荣耀，放在底部普攻左侧，拇指可直接点 */
-  #mHomeBtn{position:absolute;right:244px;bottom:30px;width:62px;height:62px;border-radius:50%;
-    background:linear-gradient(160deg,#123852,#081522);border:2px solid #7fb8ff;color:#a8d8ff;
-    font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    cursor:pointer;touch-action:manipulation;box-shadow:0 0 14px rgba(110,190,255,.22);}
-  #mHomeBtn span{font-size:9px;margin-top:1px;letter-spacing:1px;}
-  #mHomeBtn:active{transform:scale(.94);background:rgba(110,190,255,.32);}
+  /* 左手功能键：商店 + 回城，仿手游竖排放在摇杆上方 */
+  #mLeftBtns{position:absolute;left:16px;top:150px;display:flex;flex-direction:column;gap:8px;}
+  #mLeftBtns button{width:44px;height:44px;border-radius:50%;background:rgba(8,14,22,.88);
+    border:2px solid rgba(245,201,107,.6);color:#f5c96b;font-size:17px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;touch-action:manipulation;box-shadow:0 0 12px rgba(0,0,0,.35);}
+  #mLeftBtns button span{font-size:9px;margin-top:1px;letter-spacing:.5px;line-height:1;}
+  #mLeftBtns #mHomeBtn{border-color:rgba(110,190,255,.65);color:#a8d8ff;background:linear-gradient(160deg,#123852,#081522);}
+  #mLeftBtns button:active{transform:scale(.94);}
+  #mLeftBtns button.recalling{border-color:#7fe3ff;box-shadow:0 0 16px rgba(127,227,255,.65);}
   .mSk{width:64px;height:64px;border-radius:50%;background:linear-gradient(160deg,#16283d,#0a131f);border:2px solid #3b5a80;color:#cfe0f5;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;overflow:hidden;touch-action:none;}
   .mSk:active{border-color:#f5c96b;}
   .mSk .mk{font-size:14px;color:#f5c96b;font-weight:800;line-height:1;}
@@ -387,14 +390,16 @@
     <div class="mtRow2"><span id="mTime">00:00</span><span id="mCs">补刀 0</span><span id="mKills">0 : 0</span><span id="mItems">装备 0/6</span></div>
     <div class="mtRow2"><span id="mPassive">被动</span></div>
   </div>
+  <div id="mLeftBtns">
+    <button id="mShopBtn">🛒<span>商店</span></button>
+    <button id="mHomeBtn">🏠<span>回城</span></button>
+  </div>
   <div id="mBtns">
-    <button id="mShopBtn">🛒</button>
     <button id="mPauseBtn">⏸</button>
     <button id="mSurrenderBtn">🏳</button>
     <button id="mExitBtn">🚪</button>
   </div>
   <div id="mSkills"></div>
-  <button id="mHomeBtn">🏠<span>回城</span></button>
   <button id="mAtkBtn">⚔<span>普攻</span></button>
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div id="rotateTip">建议横屏游玩，体验更佳</div>
@@ -599,7 +604,7 @@ function makeHero(key,team){
     hpG:d.hpG||0,mpG:d.mpG||0,adG:d.adG||0,apG:d.apG||0,armorG:d.armorG||0,mrG:2.5,aspdG:d.aspdG||0,
     baseAd:d.ad,baseAp:d.ap,baseArmor:d.armor,baseMs:d.ms,baseAspd:d.aspd,
     shield:0,shieldT:0,atkT:0,cds:[0,0,0,0],dead:false,respawnT:0,
-    buffAspd:0,buffMs:0,buffT:0,slowT:0,slowAmt:0,
+    buffAspd:0,buffMs:0,buffT:0,slowT:0,slowAmt:0,recallT:0,
     items:[],gear:{},buyT:{},gearStats:null,move:null,dir:{x:1,y:0},face:{x:1,y:0},
     ai:{state:'lane',think:0,target:null},
     dmgFlash:0, hitT:0, atkAnim:0, castAnim:0, passiveN:0, passiveT:0, burn:null, mark:0, markT:0, skills:d.skills.map(s=>({...s}))
@@ -695,6 +700,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousedown',e=>{
   if(!running||G.over||paused) return;
   if(e.button===2||e.button===0){
+    cancelRecall(G.player);
     const p=canvasPos(e);
     if(G.room==='guest') guestMoveTo(p.x,p.y);
     else G.player.move={x:p.x,y:p.y};
@@ -713,7 +719,7 @@ window.addEventListener('keydown',e=>{
   if(k==='b'){ toggleShop(); return; }
   if(k==='h'){ if(!paused) recall(); return; }
   const idx='qwer'.indexOf(k);
-  if(idx>=0 && !paused){ if(G.room==='guest') roomGuestCast(idx); else castSkill(G.player,idx); }
+  if(idx>=0 && !paused){ cancelRecall(G.player); if(G.room==='guest') roomGuestCast(idx); else castSkill(G.player,idx); }
 });
 window.addEventListener('keyup',e=>{
   const ae=document.activeElement;
@@ -727,20 +733,40 @@ function toast(msg){
   clearTimeout(el._t); el._t=setTimeout(()=>el.style.opacity=0,1500);
 }
 
-/* ============ 回城 ============ */
+/* ============ 回城（3 秒读条，移动或受击打断） ============ */
+const RECALL_TIME=3;
+function beginRecall(h){
+  if(!h || h.dead) return;
+  h.recallT=RECALL_TIME; h.move=null; h.dash=null; h.castAnim=0;
+  burst(h.x,h.y,'#7fe3ff',18,180);
+  if(h===G.player) toast('回城中…保持不动 3 秒');
+}
+function cancelRecall(h, silent){
+  if(!h || !(h.recallT>0)) return;
+  h.recallT=0;
+  if(h===G.player && !silent) toast('回城被打断');
+  if(h===G.player && G && G.room==='guest') roomSend({t:'a', a:'cancelRecall'});
+}
+function recall(){
+  if(!G || G.over || paused || !G.player || G.player.dead) return;
+  if(G.player.recallT>0) return;
+  if(G.room==='guest'){
+    G.player.recallT=RECALL_TIME; G.player.move=null; G._pred=null;
+    roomSend({t:'a', a:'recall'});
+    toast('回城中…保持不动 3 秒');
+    return;
+  }
+  beginRecall(G.player);
+}
 function recallHero(h){
   if(!G || G.over || !h || h.dead) return;
+  h.recallT=0;
   const f=BASES[h.team].fountain;
   h.x=f.x+rand(-10,10); h.y=f.y+rand(-10,10);
   h.move=null; h.castAnim=0; h.dash=null;
   burst(h.x,h.y,'#7fe3ff',30,240);
   floatText(h.x,h.y-46,'回城','#9ad4ff');
   if(h===G.player){ toast('已回到己方泉水，正在快速回血'); updateHUD(true); }
-}
-function recall(){
-  if(!G || G.over || paused || !G.player || G.player.dead) return;
-  if(G.room==='guest'){ roomSend({t:'a', a:'recall'}); return; }
-  recallHero(G.player);
 }
 
 /* ============ 投降 / 退出 ============ */
@@ -802,7 +828,10 @@ function dealDamage(target, amount, src, opts){
   if(target.shield>0){ const a=Math.min(target.shield,dmg); target.shield-=a; dmg-=a; }
   dmg=Math.max(1,Math.round(dmg));
   target.hp-=dmg;
-  if(target.kind==='hero') target.lastHitT=G.time;
+  if(target.kind==='hero'){
+    target.lastHitT=G.time;
+    if(target.recallT>0) cancelRecall(target, target!==G.player);
+  }
   target.flash=0.12;
   const col=opts.color || (target.team==='blue'?'#ff9a9a':'#ffe28a');
   floatText(target.x+rand(-8,8), target.y-(target.r||16)-6, (target===G.player?'-':'')+dmg, col);
@@ -1576,6 +1605,15 @@ function updateHUD(){
     });
     const ab=$('mAtkBtn'); if(ab) ab.classList.toggle('cool', p.atkT>0.05);
   }
+  const rt=p.recallT||0;
+  const mh=$('mHomeBtn');
+  if(mh){
+    const sp=mh.querySelector('span');
+    if(sp) sp.textContent=rt>0?rt.toFixed(1)+'s':'回城';
+    mh.classList.toggle('recalling', rt>0);
+  }
+  const bh=$('btnHome');
+  if(bh) bh.textContent=rt>0?('⏳ 回城中 '+rt.toFixed(1)+'s'):'🏠 回城 (H)';
   maybeRefreshShop();
 }
 
@@ -1599,11 +1637,13 @@ function buildMobileUI(){
 }
 function mobileCast(i){
   if(!G || G.over || paused || !G.player || G.player.dead) return;
+  cancelRecall(G.player);
   if(G.room==='guest'){ const aim=autoAimPoint(G.player); roomGuestCast(i, aim.x, aim.y); return; }
   castSkill(G.player,i,autoAimPoint(G.player));
 }
 function mobileAttack(){
   if(!G || G.over || paused || !G.player || G.player.dead) return;
+  cancelRecall(G.player);
   const p=G.player;
   if(findAutoTarget(p)){
     p.atkT=0; // 有目标在射程内，立刻触发一次普攻
@@ -1671,7 +1711,7 @@ function updateJoy(e){
   }
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch' || !G || G.over || paused) return;
-    if(G.player && !G.player.dead){ const p=canvasPos(e); if(G.room==='guest') guestMoveTo(p.x,p.y); else G.player.move={x:p.x,y:p.y}; }
+    if(G.player && !G.player.dead){ cancelRecall(G.player); const p=canvasPos(e); if(G.room==='guest') guestMoveTo(p.x,p.y); else G.player.move={x:p.x,y:p.y}; }
   });
 })();
 
@@ -2340,6 +2380,16 @@ function drawHeroes(){
       }
     }
     if(h.slowT>0){ ctx.beginPath(); ctx.arc(h.x,h.y-6,h.r+3,0,TAU); ctx.strokeStyle='rgba(120,230,255,.7)'; ctx.lineWidth=2; ctx.stroke(); }
+    if(h.recallT>0){
+      const prog=1-clamp(h.recallT/RECALL_TIME,0,1), ry=by-26;
+      ctx.fillStyle='rgba(8,14,22,.92)'; ctx.fillRect(h.x-bw/2-1,ry-1,bw+2,9);
+      ctx.fillStyle='#0c2233'; ctx.fillRect(h.x-bw/2,ry,bw,7);
+      ctx.fillStyle='#7fe3ff'; ctx.fillRect(h.x-bw/2,ry,bw*prog,7);
+      ctx.font='bold 10px "Microsoft YaHei"'; ctx.textAlign='center';
+      ctx.lineWidth=3; ctx.strokeStyle='rgba(4,8,14,.85)';
+      ctx.strokeText('回城 '+h.recallT.toFixed(1)+'s',h.x,ry-4);
+      ctx.fillStyle='#a8e8ff'; ctx.fillText('回城 '+h.recallT.toFixed(1)+'s',h.x,ry-4);
+    }
   }
 }
 function drawProjectiles(){
@@ -2476,8 +2526,16 @@ function update(dt){
   G.time+=dt;
   G.waveT-=dt;
   if(G.waveT<=0){ G.waveT=24; spawnWave(); }
+  for(const h of [G.player,G.enemy]){
+    if(h && h.recallT>0){
+      h.recallT-=dt;
+      if(h.recallT<=0) recallHero(h);
+      else { h.move=null; h.dash=null; }
+    }
+  }
   if(G.room!=='host') updateAI(G.enemy,dt);
   if(joy.active && joy.mag>0.22 && G.player && !G.player.dead){
+    if(G.player.recallT>0) cancelRecall(G.player);
     G.player.move={x:G.player.x+joy.x*180, y:G.player.y+joy.y*180};
   }
   updateHero(G.player,dt);
@@ -2787,6 +2845,7 @@ function roomHostOnMsg(link, msg, now){
   if(msg.t==='overack'){ Room.overUntil=0; return; }
   if(!G || G.room!=='host') return;
   if(msg.t==='mv'){
+    if(msg.x!==null && msg.x!==undefined && G.enemy.recallT>0) cancelRecall(G.enemy, true);
     if(msg.x===null || msg.x===undefined) G.enemy.move=null;
     else G.enemy.move={x:clamp(msg.x,40,W-40), y:clamp(msg.y,40,H-40)};
   } else if(msg.t==='i'){
@@ -2826,7 +2885,9 @@ function roomGuestMsg(txt){ roomHostSend({t:'m', txt:txt}); }
 function roomHostAction(msg){
   if(!G || G.room!=='host') return;
   const h=G.enemy;
+  if(msg.a==='cancelRecall'){ cancelRecall(h, true); return; }
   if(msg.a==='cast'){
+    cancelRecall(h, true);
     const i=msg.i|0, s=h.skills[i];
     if(!s) return;
     if(h.dead){ roomGuestMsg('你已阵亡，等复活再放技能'); return; }
@@ -2836,11 +2897,12 @@ function roomHostAction(msg){
     updateHUD(true);
   } else if(msg.a==='atk'){
     if(h.dead) return;
+    cancelRecall(h, true);
     if(findAutoTarget(h)) h.atkT=0;
     else h.move=autoAimPoint(h);
   } else if(msg.a==='recall'){
     if(h.dead) return;
-    recallHero(h); roomGuestMsg('已回到泉水');
+    beginRecall(h);
   } else if(msg.a==='buy'){
     const r=ROUTES.find(x=>x.id===msg.id); if(!r) return;
     const ok=buyStep(h, msg.id);
@@ -2867,6 +2929,7 @@ function roomGuestCast(i, ax, ay){
 }
 function guestMoveTo(x, y){
   if(!G || G.room!=='guest' || G.over) return;
+  cancelRecall(G.player);
   G._pred={x:clamp(x,40,W-40), y:clamp(y,40,H-40)};
   roomSend({t:'mv', x:Math.round(x), y:Math.round(y)});
 }
@@ -2887,7 +2950,8 @@ function snapHero(h){
     aa:+(h.atkAnim||0).toFixed(2), ca:+(h.castAnim||0).toFixed(2), fx:+(h.flash||0).toFixed(2),
     fxn:h.face?h.face.x:1, fyn:h.face?h.face.y:0,
     pt:+(h.passiveT||0).toFixed(1), mk:h.mark||0,
-    dT:+(h.deathT||0).toFixed(1), dX:Math.round(h.deathX||h.x), dY:Math.round(h.deathY||h.y)
+    dT:+(h.deathT||0).toFixed(1), dX:Math.round(h.deathX||h.x), dY:Math.round(h.deathY||h.y),
+    rc:+(h.recallT||0).toFixed(2)
   };
 }
 function sellMapOf(h){
@@ -2951,6 +3015,7 @@ function applyHeroSnap(h, d, isMe){
   h.buffT=d.bt; h.buffAspd=d.ba; h.buffMs=d.bm; h.slowT=d.st; h.slowAmt=d.sa;
   h.atkAnim=d.aa; h.castAnim=d.ca; h.flash=d.fx; h.face={x:d.fxn, y:d.fyn};
   h.passiveT=d.pt; h.mark=d.mk; h.deathT=d.dT; h.deathX=d.dX; h.deathY=d.dY;
+  h.recallT=d.rc||0;
 }
 function applySnapshot(s){
   if(!G || G.room!=='guest') return;
@@ -2984,14 +3049,16 @@ function updateGuest(dt){
   g.time+=dt;
   const now=performance.now();
   if(joy.active && joy.mag>0.22 && g.player && !g.player.dead){
+    if(g.player.recallT>0) cancelRecall(g.player);
     const tx=g.player.x+joy.x*180, ty=g.player.y+joy.y*180;
     g._pred={x:clamp(tx,40,W-40), y:clamp(ty,40,H-40)};
     if(now-(Room.mvT||0)>80){ Room.mvT=now; roomSend({t:'mv', x:Math.round(tx), y:Math.round(ty)}); }
   }
   const k=Math.min(1, dt*14);
   const p=g.player;
+  if(p && p.recallT>0) p.recallT=Math.max(0,p.recallT-dt);
   let pred=false;
-  if(p && !p.dead && g._pred){
+  if(p && !p.dead && !(p.recallT>0) && g._pred){
     const dx=g._pred.x-p.x, dy=g._pred.y-p.y, d=Math.hypot(dx,dy);
     if(d<6){ g._pred=null; }
     else{
