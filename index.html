@@ -46,6 +46,11 @@
   #btnHome{margin-top:5px;background:rgba(90,180,255,.12);border-color:rgba(110,190,255,.55);color:#9ad4ff;}
   #btnHome:hover{background:rgba(90,180,255,.25);}
   #btnHome:disabled{opacity:.45;cursor:not-allowed;}
+  #hudActs{display:flex;gap:6px;margin-top:5px;}
+  #hudActs button{flex:1;background:rgba(255,120,120,.1);border:1px solid rgba(255,140,140,.45);color:#ffb3b3;border-radius:8px;padding:5px 0;font-size:11.5px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+  #hudActs button:hover{background:rgba(255,120,120,.24);}
+  #hudActs #btnExit{background:rgba(150,170,200,.1);border-color:rgba(160,180,210,.45);color:#c3d4e8;}
+  #hudActs #btnExit:hover{background:rgba(150,170,200,.24);}
   #shopStats{font-size:11.5px;color:#b9cbe0;line-height:1.75;margin-bottom:10px;padding:7px 9px;background:rgba(20,34,52,.6);border:1px solid #2a405c;border-radius:8px;display:flex;flex-wrap:wrap;gap:5px 6px;}
   #shopStats .stt{display:inline-flex;align-items:baseline;gap:4px;background:rgba(12,22,36,.85);border:1px solid #2a405c;border-radius:6px;padding:2px 8px;}
   #shopStats .stt i{font-style:normal;color:#8fa8c4;font-size:11px;}
@@ -193,6 +198,8 @@
   #mPassive{color:#ffe9a8;}
   #mBtns{position:absolute;right:8px;top:102px;display:flex;flex-direction:row;gap:6px;}
   #mBtns button{width:44px;height:44px;border-radius:12px;background:rgba(8,14,22,.85);border:1px solid rgba(245,201,107,.5);color:#f5c96b;font-size:19px;cursor:pointer;touch-action:manipulation;}
+  #mBtns #mSurrenderBtn{border-color:rgba(255,140,140,.55);color:#ffb3b3;}
+  #mBtns #mExitBtn{border-color:rgba(160,180,210,.45);color:#c3d4e8;}
   #mSkills{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,64px);gap:8px;}
   #mAtkBtn{position:absolute;right:158px;bottom:18px;width:76px;height:76px;border-radius:50%;
     background:linear-gradient(160deg,#3a2c14,#1a1305);border:2px solid #f5c96b;color:#f5c96b;
@@ -335,6 +342,10 @@
     <div id="equip"></div>
     <button id="btnShop">🛒 商店 · 购买装备 (B)</button>
     <button id="btnHome">🏠 回城 (H)</button>
+    <div id="hudActs">
+      <button id="btnSurrender">🏳 投降</button>
+      <button id="btnExit">🚪 退出</button>
+    </div>
   </div>
 
   <div id="foeHud">
@@ -373,6 +384,8 @@
     <button id="mShopBtn">🛒</button>
     <button id="mHomeBtn">🏠</button>
     <button id="mPauseBtn">⏸</button>
+    <button id="mSurrenderBtn">🏳</button>
+    <button id="mExitBtn">🚪</button>
   </div>
   <div id="mSkills"></div>
   <button id="mAtkBtn">⚔<span>普攻</span></button>
@@ -721,6 +734,43 @@ function recall(){
   if(!G || G.over || paused || !G.player || G.player.dead) return;
   if(G.room==='guest'){ roomSend({t:'a', a:'recall'}); return; }
   recallHero(G.player);
+}
+
+/* ============ 投降 / 退出 ============ */
+function surrender(){
+  if(!G || G.over) return;
+  if(G.room==='guest'){
+    if(!Room.pref || !Room.pref.connected){ toast('连接已断开，投降发不出去'); return; }
+    if(!confirm('确定要投降吗？这一局会直接判负，对方获胜。')) return;
+    roomSend({t:'a', a:'surrender'});
+    toast('已发出投降请求');
+    return;
+  }
+  if(!confirm('确定要投降吗？这一局会直接判负。')) return;
+  endGame(false,'surrender');
+}
+function stopGameToMenu(){
+  running=false; paused=false;
+  try{ cancelAnimationFrame(rafId); }catch(_){} rafId=0;
+  G=null; _eqKey=''; _shopSig='';
+  const shop=$('shop'), over=$('over'), start=$('start');
+  if(shop) shop.style.display='none';
+  if(over) over.style.display='none';
+  if(start) start.style.display='flex';
+  renderRoomUI(); fit();
+}
+function exitGame(){
+  if(!G) return;
+  if(G.room==='guest'){
+    if(!confirm('确定退出吗？会离开这个房间，回到大厅。')) return;
+    roomLeave(); return;
+  }
+  if(G.room==='host'){
+    if(!confirm('确定退出吗？房间会解散，对方也会回到大厅。')) return;
+    roomLeave(); return;
+  }
+  if(!confirm('确定退出本局吗？')) return;
+  stopGameToMenu();
 }
 
 /* ============ 战斗核心 ============ */
@@ -2444,7 +2494,10 @@ function loop(now){
   if(running && G && !paused && !G.over){
     if(G.room==='guest') updateGuest(dt); else update(dt);
   }
-  if(G && G.room==='host' && !G.over) roomHostSendSnapshot();
+  if(G && G.room==='host'){
+    if(!G.over) roomHostSendSnapshot();
+    else roomHostSendOverSnapshot();
+  }
   if(G) render();
   rafId=requestAnimationFrame(loop);
 }
@@ -2452,7 +2505,7 @@ function endGame(win,reason){
   if(G.over) return;
   G.over=true; G.overWin=win; G.overReason=reason;
   showOver(win,reason);
-  if(G.room==='host'){ Room.snapT=0; roomHostSendSnapshot(true); }
+  if(G.room==='host'){ Room.snapT=0; Room.overT=0; Room.overUntil=performance.now()+4000; roomHostSendSnapshot(true); }
   if(G.room==='guest') Room.phase='over';
 }
 function showOver(win,reason){
@@ -2460,7 +2513,9 @@ function showOver(win,reason){
   const p=G.player;
   const tm=Math.floor(G.time);
   let line;
-  if(G.room){
+  if(reason==='surrender'){
+    line=win?'对方投降了，你赢下这一局！':'你选择了投降，本局判负。';
+  } else if(G.room){
     line=reason==='kill'
       ? (win?'你率先拿到 1 个人头，赢下这一局！':'对方率先拿到 1 个人头，赢下这一局。')
       : reason==='tower'
@@ -2580,9 +2635,11 @@ function roomLeave(){
     if(Room.role==='guest') roomSend({t:'bye'});
     else if(Room.role==='host' && Room.pref && Room.pref.connected){ try{ Room.pref.mqtt.publish(roomTopic(Room.code,'h'), JSON.stringify({t:'bye'})); }catch(_){} }
   }
+  const hadGame=!!(G && G.room);
   roomCloseLinks();
   Room.role=null; Room.code=''; Room.phase='idle'; Room.want=null; Room.err=''; Room.reconnecting=false;
   Room.guestJoined=false; Room.guestHero=null; Room.hostHero=null;
+  if(hadGame) stopGameToMenu();
   renderRoomUI();
 }
 function roomSend(obj){
@@ -2663,7 +2720,10 @@ function roomTicker(){
   if(!connected){ if(Room.phase!=='connecting') roomReconnect(); return; }
   if(Room.role==='host'){
     const playing=!!(G && G.room==='host' && !G.over);
-    if(!playing && Room.phase!=='connecting'){
+    if(playing){
+      // 开局指令多发几次，防止偶尔丢包导致加入者还在等
+      if(now-(Room.startT||0)>2500){ Room.startT=now; roomHostSend({t:'start', hh:G.hostKey, gh:G.guestKey}); }
+    } else if(Room.phase!=='connecting'){
       if(now-(Room.infoT||0)>1200){
         Room.infoT=now; roomBroadcastInfo();
         if(Room.guestJoined && now-Room.lastGuest>7000){
@@ -2716,6 +2776,7 @@ function roomHostOnMsg(link, msg, now){
     roomBroadcastInfo(); renderRoomUI();
     return;
   }
+  if(msg.t==='overack'){ Room.overUntil=0; return; }
   if(!G || G.room!=='host') return;
   if(msg.t==='mv'){
     if(msg.x===null || msg.x===undefined) G.enemy.move=null;
@@ -2735,7 +2796,8 @@ function roomGuestOnMsg(link, msg, now){
       Room.phase='lobby';
     }
   } else if(msg.t==='bye'){
-    Room.phase='joining'; Room.pref=null; renderRoomUI(); toast('房主关闭了房间');
+    toast('房主解散了房间');
+    roomLeave();
   } else if(msg.t==='start'){
     if(G && G.room==='guest' && !G.over && G.hostKey===msg.hh && G.guestKey===msg.gh){ Room.phase='playing'; return; }
     const gh=(msg.gh && HEROES[msg.gh])?msg.gh:selKey;
@@ -2776,6 +2838,8 @@ function roomHostAction(msg){
     const ok=buyStep(h, msg.id);
     if(ok){ const t=h.gear[msg.id]; roomGuestMsg('购买成功：'+r.steps[t-1].name); }
     else roomGuestMsg('金币不足，或装备栏已满');
+  } else if(msg.a==='surrender'){
+    if(!G.over){ roomGuestMsg('对方投降了'); endGame(true,'surrender'); }
   } else if(msg.a==='sell'){
     const rr=sellStep(h, msg.id);
     if(rr) roomGuestMsg('已卖回，退回 '+rr.refund+' 金币'+(rr.fresh?'（原价）':'（折损 5%）'));
@@ -2851,6 +2915,14 @@ function roomHostSendSnapshot(force){
   const ok=roomHostSend(buildSnapshot());
   if(ok && G.ev && G.ev.length) G.ev.length=0;
 }
+/* 结算快照多发几次：公共中转偶尔会丢包，直到加入者回应 overack 才停 */
+function roomHostSendOverSnapshot(){
+  if(!G || G.room!=='host' || !G.over) return;
+  const now=performance.now();
+  if(now>(Room.overUntil||0) || now-(Room.overT||0)<280) return;
+  Room.overT=now;
+  roomHostSend(buildSnapshot());
+}
 
 /* ---- 加入者：应用快照 ---- */
 function applyHeroSnap(h, d, isMe){
@@ -2895,7 +2967,7 @@ function applySnapshot(s){
   G.projectiles=(s.pr||[]).map(a=>({x:a[0],y:a[1],vx:a[2],vy:a[3],color:a[4],width:a[5]}));
   G.zones=(s.zn||[]).map(a=>({x:a[0],y:a[1],r:a[2],t:a[3],maxT:a[4],color:a[5],visualOnly:!!a[6]}));
   if(s.ev){ for(const e of s.ev){ if(e[0]===0) G.texts.push({x:e[1],y:e[2],txt:e[3],color:e[4],t:1.1,vy:-38}); else burst(e[1],e[2],e[3],e[4],e[5]); } }
-  if(s.over && !G.over){ G.over=true; G.overWin=!s.win; G.overReason=s.rs; showOver(!s.win, s.rs); Room.phase='over'; }
+  if(s.over && !G.over){ G.over=true; G.overWin=!s.win; G.overReason=s.rs; showOver(!s.win, s.rs); Room.phase='over'; roomSend({t:'overack'}); }
   const playing=Room.phase==='playing'||Room.phase==='over';
   if(!playing && G && G.room==='guest'){ $('start').style.display='none'; Room.phase='playing'; }
 }
@@ -3015,6 +3087,7 @@ function roomHostStart(){
   const hh=selKey;
   const gh=(Room.guestHero && HEROES[Room.guestHero])?Room.guestHero:(Object.keys(HEROES).find(k=>k!==hh)||'blade');
   Room.phase='playing';
+  Room.startT=performance.now();
   roomHostSend({t:'start', hh:hh, gh:gh});
   startRoomGame(hh, gh, 'host', hh, gh);
   $('start').style.display='none'; $('over').style.display='none'; $('shop').style.display='none';
@@ -3118,6 +3191,10 @@ $('roomCodeIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDe
 $('shopClose').onclick=()=>{ $('shop').style.display='none'; };
 $('btnShop').onclick=()=>{ if(G && !G.over && !paused) toggleShop(); };
 $('btnHome').onclick=recall;
+$('btnSurrender').onclick=surrender;
+$('btnExit').onclick=exitGame;
+$('mSurrenderBtn').addEventListener('click',surrender);
+$('mExitBtn').addEventListener('click',exitGame);
 
 buildStart();
 function buildOpts(){
